@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IdeaSpark — AI Co-Founder Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #11111a; --surface2: #18182a; --surface3: #1e1e30;
+      --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+      --text: #f0eeff; --muted: #7a7a99;
+      --accent: #6c63ff;
+      --green: #00c49a; --red: #ff4d6d; --yellow: #f5a623; --blue: #4dabf7;
+      --cofounder: #a78bfa;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; flex-direction: column; }
+
+    /* ── HEADER ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 1.4rem; border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.95); backdrop-filter: blur(20px);
+      flex-shrink: 0; z-index: 100; gap: 1rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 0.9rem; flex-shrink: 0; }
+    .back-btn {
+      display: flex; align-items: center; gap: 0.4rem; color: var(--muted);
+      text-decoration: none; font-size: 0.82rem; padding: 0.35rem 0.75rem;
+      border-radius: 7px; border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--surface2); color: var(--text); }
+    .header-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+      background: linear-gradient(135deg, #a78bfa, #6c63ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .header-nav { display: flex; align-items: center; gap: 0.3rem; }
+    .nav-link {
+      padding: 0.35rem 0.8rem; border-radius: 7px; font-size: 0.78rem;
+      color: var(--muted); text-decoration: none; transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text); }
+    .nav-link.active { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.3); color: var(--cofounder); }
+    .api-key-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      flex: 1; max-width: 520px; margin: 0 auto;
+    }
+    .api-provider-select {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 0.4rem 0.6rem;
+      color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.78rem;
+      outline: none; cursor: pointer; flex-shrink: 0;
+    }
+    .api-key-input-wrap { position: relative; flex: 1; }
+    .api-key-field {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 0.4rem 2.2rem 0.4rem 0.75rem;
+      color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.82rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .api-key-field::placeholder { color: var(--muted); }
+    .api-key-field:focus { border-color: rgba(167,139,250,0.5); }
+    .api-key-field.saved { border-color: rgba(0,196,154,0.5); }
+    .eye-btn { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; }
+    .api-save-btn {
+      background: var(--cofounder); border: none; border-radius: 8px;
+      padding: 0.4rem 0.9rem; color: #fff; font-family: 'Inter', sans-serif;
+      font-weight: 600; font-size: 0.78rem; cursor: pointer; transition: opacity 0.2s; white-space: nowrap;
+    }
+    .api-save-btn:hover { opacity: 0.85; }
+    .api-status { font-size: 0.72rem; flex-shrink: 0; }
+    .api-status.ok { color: var(--green); }
+    .api-status.bad { color: var(--red); }
+
+    /* ── LAYOUT ── */
+    .app-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      width: 300px; flex-shrink: 0; border-right: 1px solid var(--border);
+      background: var(--surface); display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+    .left-panel::-webkit-scrollbar { width: 4px; }
+    .left-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    .panel-section { padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); }
+    .panel-section-title {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); font-weight: 600; margin-bottom: 0.8rem;
+    }
+    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+    .score-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.65rem; text-align: center;
+    }
+    .score-card .score-val {
+      font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1;
+    }
+    .score-card .score-label { font-size: 0.62rem; color: var(--muted); margin-top: 0.2rem; }
+    .score-green { color: var(--green); }
+    .score-yellow { color: var(--yellow); }
+    .score-red { color: var(--red); }
+    .score-blue { color: var(--blue); }
+    .score-purple { color: var(--cofounder); }
+    .verdict-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1rem; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600; border: 1px solid;
+      width: 100%; justify-content: center; margin-top: 0.5rem;
+    }
+    .verdict-green { background: rgba(0,196,154,0.1); border-color: rgba(0,196,154,0.3); color: var(--green); }
+    .verdict-yellow { background: rgba(245,166,35,0.1); border-color: rgba(245,166,35,0.3); color: var(--yellow); }
+    .verdict-red { background: rgba(255,77,109,0.1); border-color: rgba(255,77,109,0.3); color: var(--red); }
+    .framework-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .framework-tag {
+      background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.2);
+      border-radius: 100px; padding: 0.18rem 0.55rem;
+      font-size: 0.62rem; color: var(--cofounder);
+    }
+    .saved-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.55rem 0.75rem; margin-bottom: 0.4rem;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .saved-item:hover { border-color: rgba(167,139,250,0.3); }
+    .saved-item-name { font-size: 0.78rem; font-weight: 600; margin-bottom: 0.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-item-meta { font-size: 0.65rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .saved-item-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.75rem; padding: 0; transition: color 0.2s; }
+    .saved-item-del:hover { color: var(--red); }
+    .no-saved { font-size: 0.78rem; color: var(--muted); text-align: center; padding: 1rem 0; }
+
+    /* ── MAIN CONTENT ── */
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; scroll-behavior: smooth; }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* ── WELCOME STATE ── */
+    .welcome-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 3rem 2rem; flex: 1; gap: 1.2rem; min-height: 400px;
+    }
+    .welcome-icon { font-size: 3.5rem; }
+    .welcome-state h2 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+    .welcome-state h2 span { background: linear-gradient(135deg, #a78bfa, #6c63ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .welcome-state p { color: var(--muted); max-width: 480px; line-height: 1.6; font-size: 0.95rem; }
+    .framework-showcase { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; max-width: 500px; }
+    .fw-badge {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 100px; padding: 0.25rem 0.7rem; font-size: 0.68rem; color: var(--muted);
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #a78bfa, #6c63ff);
+      border: none; border-radius: 12px; padding: 0.9rem 2.2rem;
+      color: #fff; font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1rem; cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 0 30px rgba(167,139,250,0.25);
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(167,139,250,0.4); }
+
+    /* ── MCQ OVERLAY ── */
+    .mcq-overlay {
+      position: absolute; inset: 0; z-index: 50; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem; overflow-y: auto;
+    }
+    .mcq-overlay.hidden { display: none; }
+    .mcq-box { width: 100%; max-width: 620px; }
+    .mcq-progress-bar { height: 3px; background: var(--surface2); border-radius: 3px; margin-bottom: 1.5rem; overflow: hidden; }
+    .mcq-progress-fill { height: 100%; background: linear-gradient(90deg, #a78bfa, #6c63ff); border-radius: 3px; transition: width 0.4s ease; }
+    .mcq-step-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+    .mcq-question { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.3; }
+    .mcq-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.5; }
+    .mcq-options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .mcq-options.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .mcq-opt {
+      display: flex; align-items: center; gap: 0.85rem;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 0.85rem 1rem; cursor: pointer;
+      text-align: left; width: 100%; font-family: 'Inter', sans-serif;
+      transition: all 0.18s; color: var(--text);
+    }
+    .mcq-opt:hover { background: var(--surface3); border-color: rgba(167,139,250,0.3); }
+    .mcq-opt.selected { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.5); }
+    .opt-emoji { font-size: 1.3rem; flex-shrink: 0; }
+    .opt-text { font-weight: 500; font-size: 0.88rem; }
+    .opt-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+    .mcq-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+    .mcq-back-btn { background: none; border: 1px solid var(--border2); border-radius: 8px; padding: 0.5rem 1rem; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 0.85rem; cursor: pointer; }
+    .mcq-next-btn { background: linear-gradient(135deg, #a78bfa, #6c63ff); border: none; border-radius: 8px; padding: 0.55rem 1.4rem; color: #fff; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: opacity 0.2s; }
+    .mcq-next-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mcq-skip { font-size: 0.78rem; color: var(--muted); cursor: pointer; text-decoration: underline; }
+    .mcq-text-input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 1rem 1.2rem; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 0.92rem; outline: none;
+      transition: border-color 0.2s; resize: vertical; min-height: 80px;
+    }
+    .mcq-text-input:focus { border-color: rgba(167,139,250,0.5); }
+    .mcq-text-input::placeholder { color: var(--muted); }
+
+    /* ── MESSAGES ── */
+    .msg { display: flex; flex-direction: column; gap: 0.5rem; }
+    .msg-meta { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+    .bubble {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 16px; border-top-left-radius: 4px;
+      padding: 1.1rem 1.3rem; font-size: 0.88rem; line-height: 1.7;
+      color: var(--text); max-width: 100%;
+    }
+    .msg.user .bubble {
+      background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.2);
+      border-top-left-radius: 16px; border-top-right-radius: 4px;
+      align-self: flex-end; max-width: 80%;
+    }
+    .bubble h1, .bubble h2 { font-family: 'Syne', sans-serif; font-weight: 800; margin: 1.2rem 0 0.5rem; font-size: 1.1rem; }
+    .bubble h2:first-child, .bubble h1:first-child { margin-top: 0; }
+    .bubble h3 { font-family: 'Syne', sans-serif; font-weight: 700; margin: 1rem 0 0.4rem; font-size: 0.95rem; color: var(--cofounder); }
+    .bubble h4 { font-weight: 600; margin: 0.8rem 0 0.3rem; font-size: 0.88rem; }
+    .bubble p { margin-bottom: 0.6rem; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble strong { color: var(--text); font-weight: 600; }
+    .bubble em { color: var(--cofounder); font-style: normal; }
+    .bubble ul, .bubble ol { margin: 0.5rem 0 0.5rem 1.2rem; }
+    .bubble li { margin-bottom: 0.35rem; }
+    .bubble hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+    .bubble code { background: var(--surface3); border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.82rem; color: var(--cofounder); }
+    .bubble blockquote { border-left: 3px solid var(--cofounder); padding-left: 0.8rem; color: var(--muted); margin: 0.5rem 0; }
+    .bubble table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; font-size: 0.82rem; }
+    .bubble td, .bubble th { padding: 0.3rem 0.6rem; border: 1px solid var(--border); }
+    .bubble th { background: var(--surface3); font-weight: 600; }
+
+    /* ── ACTION BUTTONS ── */
+    .msg-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 100px; padding: 0.3rem 0.75rem;
+      font-size: 0.72rem; color: var(--muted); cursor: pointer;
+      font-family: 'Inter', sans-serif; transition: all 0.18s;
+    }
+    .action-btn:hover { background: var(--surface3); color: var(--text); border-color: rgba(167,139,250,0.3); }
+    .action-btn.primary { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.4); color: var(--cofounder); font-weight: 600; }
+    .action-btn.primary:hover { background: rgba(167,139,250,0.25); }
+    .drill-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+    .drill-chip {
+      background: transparent; border: 1px dashed var(--border2);
+      border-radius: 100px; padding: 0.28rem 0.8rem;
+      font-size: 0.72rem; color: var(--muted); cursor: pointer;
+      font-family: 'Inter', sans-serif; transition: all 0.18s;
+    }
+    .drill-chip:hover { border-color: var(--cofounder); color: var(--cofounder); border-style: solid; background: rgba(167,139,250,0.06); }
+
+    /* ── INPUT AREA ── */
+    .input-area { border-top: 1px solid var(--border); background: rgba(10,10,15,0.8); flex-shrink: 0; }
+    .input-bar { display: flex; align-items: flex-end; gap: 0.6rem; padding: 0.8rem 1.2rem; }
+    textarea#userInput {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 0.65rem 1rem; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 0.88rem; line-height: 1.5;
+      resize: none; outline: none; transition: border-color 0.2s; min-height: 42px;
+    }
+    textarea#userInput:focus { border-color: rgba(167,139,250,0.4); }
+    textarea#userInput::placeholder { color: var(--muted); }
+    .send-btn {
+      width: 42px; height: 42px; background: linear-gradient(135deg, #a78bfa, #6c63ff);
+      border: none; border-radius: 12px; color: #fff; font-size: 1.1rem;
+      cursor: pointer; flex-shrink: 0; transition: all 0.2s; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .send-btn:hover { transform: scale(1.05); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .input-hint { font-size: 0.7rem; color: var(--muted); padding: 0 1.2rem 0.6rem; }
+
+    /* ── TYPING ── */
+    .typing { display: flex; align-items: center; gap: 5px; padding: 4px 0; }
+    .typing span { width: 7px; height: 7px; background: var(--cofounder); border-radius: 50%; animation: typingBounce 1.2s ease-in-out infinite; opacity: 0.5; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce { 0%, 100% { opacity: 0.4; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--surface); border: 1px solid rgba(167,139,250,0.4);
+      color: var(--text); padding: 9px 20px; border-radius: 8px;
+      font-size: 0.82rem; z-index: 9999; transition: opacity 0.3s;
+      font-family: 'Inter', sans-serif; pointer-events: none; white-space: nowrap; opacity: 0;
+    }
+
+    /* ── FABs ── */
+    .fab {
+      position: fixed; border-radius: 50%; width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4); border: 1px solid var(--border2);
+      background: var(--surface2); z-index: 99;
+    }
+    .fab:hover { transform: scale(1.08); border-color: rgba(167,139,250,0.4); }
+    .fab-export { bottom: 90px; right: 20px; }
+    .fab-save { bottom: 140px; right: 20px; }
+    .fab .badge {
+      position: absolute; top: -4px; right: -4px; background: var(--cofounder);
+      color: #fff; border-radius: 50%; width: 16px; height: 16px;
+      font-size: 0.6rem; display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) { .left-panel { display: none; } }
+    @media (max-width: 560px) {
+      header { flex-wrap: wrap; padding: 0.6rem 1rem; gap: 0.5rem; }
+      .api-key-row { order: 3; max-width: 100%; }
+      .header-nav { display: none; }
+    }
+
+  <style>
+    /* ── ACCESS LOCK SCREEN ── */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 99999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lock-box {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 20px; padding: 2.5rem 2rem;
+      width: 100%; max-width: 380px; text-align: center;
+      box-shadow: 0 0 60px rgba(99,179,237,0.12);
+    }
+    .lock-icon { font-size: 2.8rem; margin-bottom: 1rem; display: block; }
+    .lock-title { font-family: "Syne", sans-serif; font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, #63b3ed, #00c49a);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 0.4rem; }
+    .lock-sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 1.6rem; line-height: 1.5; }
+    .lock-input-wrap { position: relative; margin-bottom: 0.75rem; }
+    .lock-input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 10px; padding: 0.75rem 2.5rem 0.75rem 1rem;
+      color: var(--text); font-family: "Inter", sans-serif; font-size: 0.95rem;
+      outline: none; text-align: center; letter-spacing: 0.1em;
+      transition: border-color 0.2s;
+    }
+    .lock-input:focus { border-color: rgba(99,179,237,0.6); }
+    .lock-input.shake { animation: lockShake 0.4s ease; border-color: #ff4d6d !important; }
+    .lock-eye { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
+    .lock-btn {
+      width: 100%; padding: 0.8rem; background: var(--cofounder); border: none;
+      border-radius: 10px; color: #fff; font-family: "Inter", sans-serif;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: opacity 0.2s;
+    }
+    .lock-btn:hover { opacity: 0.88; }
+    .lock-error { color: #ff4d6d; font-size: 0.8rem; margin-top: 0.5rem; min-height: 18px; }
+    .lock-footer { margin-top: 1.2rem; font-size: 0.75rem; color: var(--muted); }
+    .lock-admin-toggle { margin-top: 1rem; font-size: 0.72rem; color: var(--muted);
+      cursor: pointer; text-decoration: underline; opacity: 0.6; }
+    .lock-admin-toggle:hover { opacity: 1; }
+    .lock-set-box { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .lock-set-box.visible { display: block; }
+    .lock-set-input { width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 0.6rem 0.9rem; color: var(--text);
+      font-family: "Inter", sans-serif; font-size: 0.85rem; outline: none; margin-bottom: 0.5rem; }
+    .lock-set-btn { width: 100%; padding: 0.55rem; background: transparent;
+      border: 1px solid var(--cofounder); border-radius: 8px; color: var(--cofounder);
+      font-family: "Inter", sans-serif; font-size: 0.82rem; cursor: pointer; }
+    .lock-set-btn:hover { background: rgba(99,179,237,0.1); }
+    @keyframes lockShake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+    }
+  </style>
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <a href="index.html" class="back-btn">← Home</a>
+    <div class="header-logo">IdeaSpark ✦</div>
+  </div>
+  <div class="api-key-row">
+    <select class="api-provider-select" id="providerSelect" onchange="onProviderChange()">
+      <option value="groq">Groq (Free)</option>
+      <option value="gemini">Gemini (Free + 🌐)</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic (🌐)</option>
+    </select>
+    <div class="api-key-input-wrap">
+      <input class="api-key-field" id="apiKeyField" type="password" placeholder="Paste your API key…"/>
+      <button class="eye-btn" onclick="toggleKeyVisibility()">👁</button>
+    </div>
+    <button class="api-save-btn" onclick="saveKey()">Save</button>
+    <span class="api-status" id="apiStatus"></span>
+    <span id="webSearchBadge" style="display:none;align-items:center;gap:0.3rem;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.35);border-radius:100px;padding:0.2rem 0.6rem;font-size:0.68rem;color:#a78bfa;white-space:nowrap;flex-shrink:0;">🌐 Live web scan</span>
+  </div>
+  <nav class="header-nav">
+    <a href="chat.html" class="nav-link">💡 Ideas</a>
+    <a href="analyze.html" class="nav-link active">🔬 Analyze</a>
+    <a href="website-tools.html" class="nav-link">🌐 Website Tools</a>
+  </nav>
+</header>
+
+<!-- ACCESS LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <span class="lock-icon">🔐</span>
+    <div class="lock-title">AI Co-Founder</div>
+    <p class="lock-sub">Enter your access password to use the analyzer.</p>
+    <div class="lock-input-wrap">
+      <input class="lock-input" id="lockInput" type="password" placeholder="Enter password…" onkeydown="if(event.key==='Enter') checkLockPassword()" autocomplete="off"/>
+      <button class="lock-eye" onclick="toggleLockEye()">👁</button>
+    </div>
+    <button class="lock-btn" onclick="checkLockPassword()">Unlock →</button>
+    <div class="lock-error" id="lockError"></div>
+    <div class="lock-footer">IdeaSpark ✦ AI Co-Founder Analyzer</div>
+    <div class="lock-admin-toggle" onclick="toggleAdminPanel()">⚙️ Set / change password</div>
+    <div class="lock-set-box" id="lockSetBox">
+      <input class="lock-set-input" id="lockCurrentPwd" type="password" placeholder="Current password (blank if none set yet)"/>
+      <input class="lock-set-input" id="lockNewPwd" type="password" placeholder="New password"/>
+      <input class="lock-set-input" id="lockConfirmPwd" type="password" placeholder="Confirm new password"/>
+      <button class="lock-set-btn" onclick="setLockPassword()">Set password</button>
+      <div class="lock-error" id="lockSetError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP LAYOUT -->
+<div class="app-layout">
+
+  <!-- MCQ OVERLAY -->
+  <div class="mcq-overlay hidden" id="mcqOverlay">
+    <div class="mcq-box">
+      <div class="mcq-progress-bar"><div class="mcq-progress-fill" id="mcqFill" style="width:8%"></div></div>
+      <p class="mcq-step-label" id="mcqStepLabel">Question 1 of 12</p>
+      <h2 class="mcq-question" id="mcqQuestion"></h2>
+      <p class="mcq-sub" id="mcqSub"></p>
+      <div class="mcq-options" id="mcqOptions"></div>
+      <div class="mcq-nav">
+        <button class="mcq-back-btn" id="mcqBackBtn" onclick="mcqBack()" style="visibility:hidden">← Back</button>
+        <span class="mcq-skip" onclick="mcqSkip()">Skip →</span>
+        <button class="mcq-next-btn" id="mcqNextBtn" onclick="mcqNext()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <aside class="left-panel">
+    <div class="panel-section" id="scoresPanel" style="display:none">
+      <div class="panel-section-title">📊 Viability Scores</div>
+      <div class="score-grid" id="scoreGrid"></div>
+      <div id="verdictPill" style="margin-top:0.5rem;"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-section-title">🧠 Frameworks Applied</div>
+      <div class="framework-tags">
+        <span class="framework-tag">Jobs To Be Done</span>
+        <span class="framework-tag">Blue Ocean Strategy</span>
+        <span class="framework-tag">Porter's 5 Forces</span>
+        <span class="framework-tag">First Principles</span>
+        <span class="framework-tag">Lean Startup</span>
+        <span class="framework-tag">The Mom Test</span>
+        <span class="framework-tag">Crossing the Chasm</span>
+        <span class="framework-tag">JTBD + ODI</span>
+        <span class="framework-tag">TAM/SAM/SOM</span>
+        <span class="framework-tag">Unit Economics</span>
+        <span class="framework-tag">BCG Matrix</span>
+        <span class="framework-tag">SWOT + PESTLE</span>
+        <span class="framework-tag">Value Prop Canvas</span>
+        <span class="framework-tag">Business Model Canvas</span>
+        <span class="framework-tag">Ansoff Matrix</span>
+        <span class="framework-tag">Product-Market Fit</span>
+        <span class="framework-tag">Beachhead Strategy</span>
+        <span class="framework-tag">Hormozi Value Eq.</span>
+        <span class="framework-tag">Cialdini Influence</span>
+        <span class="framework-tag">Kahneman System 1/2</span>
+        <span class="framework-tag">Hook Model</span>
+        <span class="framework-tag">Traction Bullseye</span>
+        <span class="framework-tag">Zero to One</span>
+        <span class="framework-tag">Mom Test Validation</span>
+      </div>
+    </div>
+    <div class="panel-section" style="flex:1;">
+      <div class="panel-section-title">💾 Saved Analyses</div>
+      <div id="savedList"><div class="no-saved">No saved analyses yet.<br/>Run an analysis and save it.</div></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="messages" id="messages">
+      <div class="welcome-state" id="welcomeState">
+        <div class="welcome-icon">🔬</div>
+        <h2>Your <span>AI Co-Founder</span></h2>
+        <p>Not a summary generator. A brutally honest co-founder-level teardown — backed by 20+ business frameworks, zero-to-one thinking, and 38 books of psychology. We destroy your blind spots so you can build something real.</p>
+        <div class="framework-showcase">
+          <span class="fw-badge">Jobs To Be Done</span>
+          <span class="fw-badge">Blue Ocean Strategy</span>
+          <span class="fw-badge">The Mom Test</span>
+          <span class="fw-badge">Porter's 5 Forces</span>
+          <span class="fw-badge">TAM/SAM/SOM</span>
+          <span class="fw-badge">Unit Economics</span>
+          <span class="fw-badge">Zero to One</span>
+          <span class="fw-badge">Lean Startup</span>
+          <span class="fw-badge">Crossing the Chasm</span>
+          <span class="fw-badge">Hormozi Value Equation</span>
+          <span class="fw-badge">Cialdini Influence</span>
+          <span class="fw-badge">Hook Model</span>
+        </div>
+        <button class="start-btn" onclick="launchMCQ()">🔬 Analyze My Idea →</button>
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="input-bar">
+        <textarea id="userInput" rows="1" placeholder="Ask a follow-up — drill deeper into any section…"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+      </div>
+      <p class="input-hint">Enter to send · Shift+Enter for new line · Ask me to go deeper on any section</p>
+    </div>
+  </div>
+</div>
+
+<!-- FABs -->
+<button class="fab fab-save" onclick="saveCurrentAnalysis()" title="Save analysis">
+  💾<span class="badge" id="saveBadge" style="display:none">0</span>
+</button>
+<button class="fab fab-export" onclick="exportAnalysis()" title="Export">⬇️</button>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  IDEASPARK — AI CO-FOUNDER ANALYZER
+// ════════════════════════════════════════════
+
+let conversationHistory = [];
+let isLoading = false;
+let mcqStep = 0;
+let mcqAnswers = {};
+let savedAnalyses = JSON.parse(localStorage.getItem('is_analyses') || '[]');
+let currentIdeaName = '';
+
+// ── PROVIDERS ──
+const PROVIDERS = {
+  groq: {
+    name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions',
+    model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    keyHint: 'gsk_… (free at console.groq.com)',
+    authHeader: k => ({ 'Authorization': `Bearer ${k}` })
+  },
+  gemini: {
+    name: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    model: 'gemini-2.0-flash',
+    keyHint: 'AIza… (free at aistudio.google.com)',
+    authHeader: k => ({})  // Gemini uses ?key= param, handled separately
+  },
+  openai: {
+    name: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions',
+    model: 'gpt-4o-mini',
+    keyHint: 'sk-… (platform.openai.com)',
+    authHeader: k => ({ 'Authorization': `Bearer ${k}` })
+  },
+  anthropic: {
+    name: 'Anthropic', url: 'https://api.anthropic.com/v1/messages',
+    model: 'claude-sonnet-4-6',
+    keyHint: 'sk-ant-… (console.anthropic.com)',
+    authHeader: k => ({ 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' })
+  }
+};
+
+function getProvider() { return document.getElementById('providerSelect')?.value || 'groq'; }
+function loadKey() { return localStorage.getItem('is_key_' + getProvider()) || ''; }
+function saveKey() {
+  const val = document.getElementById('apiKeyField').value.trim();
+  if (!val) return;
+  localStorage.setItem('is_key_' + getProvider(), val);
+  document.getElementById('apiKeyField').classList.add('saved');
+  updateApiStatus(true);
+  showToast('✅ API key saved!');
+}
+function onProviderChange() {
+  const prov = getProvider();
+  document.getElementById('apiKeyField').placeholder = PROVIDERS[prov].keyHint;
+  const saved = loadKey();
+  document.getElementById('apiKeyField').value = saved || '';
+  document.getElementById('apiKeyField').classList.toggle('saved', !!saved);
+  updateApiStatus(!!saved);
+  const badge = document.getElementById('webSearchBadge');
+  if (badge) badge.style.display = (prov === 'anthropic' || prov === 'gemini') ? 'inline-flex' : 'none';
+}
+function toggleKeyVisibility() {
+  const f = document.getElementById('apiKeyField');
+  f.type = f.type === 'password' ? 'text' : 'password';
+}
+function updateApiStatus(ok) {
+  const el = document.getElementById('apiStatus');
+  el.textContent = ok ? '✓ Ready' : '✗ No key';
+  el.className = 'api-status ' + (ok ? 'ok' : 'bad');
+}
+
+// ════════════════════════════════════════════
+//  MCQ — 12 Deep Founder Questions
+// ════════════════════════════════════════════
+const MCQ_QUESTIONS = [
+  {
+    q: "Where is your market?",
+    sub: "The analysis will be calibrated for your specific market's competition, consumer behaviour, and economic context.",
+    key: "market", twoCol: true, type: 'choice',
+    opts: [
+      { e: "🇵🇰", t: "Pakistan", s: "PKR market, local competition" },
+      { e: "🇮🇳", t: "India", s: "INR market, massive scale" },
+      { e: "🇦🇪", t: "Middle East", s: "UAE, Saudi, Qatar" },
+      { e: "🇺🇸", t: "North America", s: "US, Canada market" },
+      { e: "🇬🇧", t: "Europe / UK", s: "EU, British market" },
+      { e: "🌏", t: "Asia Pacific", s: "SEA, Australia" },
+      { e: "🌍", t: "Africa", s: "Sub-Saharan, North Africa" },
+      { e: "🌐", t: "Global / Remote", s: "Multiple markets" }
+    ]
+  },
+  {
+    q: "What stage is this idea at?",
+    sub: "This determines whether we focus on validation, launch strategy, or scaling.",
+    key: "stage", twoCol: false, type: 'choice',
+    opts: [
+      { e: "💭", t: "Just an idea", s: "Nothing built, no customers, validating the concept" },
+      { e: "🧪", t: "Testing / MVP", s: "Built something small, getting early feedback" },
+      { e: "🚀", t: "Pre-launch", s: "Ready to launch but haven't gone public yet" },
+      { e: "📈", t: "Early revenue", s: "Live and making some money — need to scale" },
+      { e: "🏢", t: "Established", s: "Running for 2+ years — want to pivot or grow" }
+    ]
+  },
+  {
+    q: "What industry does this fall into?",
+    sub: "We'll pull relevant competitor intelligence and market data for your category.",
+    key: "industry", twoCol: true, type: 'choice',
+    opts: [
+      { e: "🍽️", t: "Food & Beverage", s: "Restaurant, café, FMCG, food tech" },
+      { e: "💻", t: "Tech / SaaS / App", s: "Software, digital products, AI" },
+      { e: "🛍️", t: "E-Commerce / D2C", s: "Online retail, physical products" },
+      { e: "🏥", t: "Health & Wellness", s: "Medical, fitness, mental health" },
+      { e: "📚", t: "Education / EdTech", s: "Courses, tutoring, skills" },
+      { e: "🏠", t: "Real Estate / PropTech", s: "Property, construction, interior" },
+      { e: "💰", t: "Finance / FinTech", s: "Banking, payments, investment" },
+      { e: "🎨", t: "Creative / Media", s: "Content, design, entertainment" },
+      { e: "🚗", t: "Logistics / Transport", s: "Delivery, mobility, supply chain" },
+      { e: "🏭", t: "Manufacturing / B2B", s: "Production, wholesale, industrial" }
+    ]
+  },
+  {
+    q: "What is your available startup capital?",
+    sub: "We'll only suggest strategies executable within your real budget. No fantasy plans.",
+    key: "capital", twoCol: false, type: 'choice',
+    opts: [
+      { e: "🫙", t: "Zero — bootstrapping only", s: "Sweat equity, no cash to deploy" },
+      { e: "💸", t: "Under $500 / Rs 100K", s: "Micro-budget, every dollar must count" },
+      { e: "💰", t: "$500 – $5,000 / Rs 100K–1M", s: "Small but real capital available" },
+      { e: "💵", t: "$5,000 – $50,000 / Rs 1M–10M", s: "Meaningful starting capital" },
+      { e: "🤑", t: "$50,000+ / Rs 10M+", s: "Significant capital, need to deploy wisely" },
+      { e: "🏦", t: "Seeking funding", s: "Looking for investors / grants" }
+    ]
+  },
+  {
+    q: "Who is your primary customer — be specific.",
+    sub: "The more specific your customer, the better the analysis. 'Everyone' is not a customer.",
+    key: "customer", twoCol: true, type: 'choice',
+    opts: [
+      { e: "🧑‍🎓", t: "Students (16–24)", s: "Budget-conscious, trend-driven, digital-first" },
+      { e: "💼", t: "Working professionals (25–40)", s: "Time-poor, quality-seeking, career-focused" },
+      { e: "👨‍👩‍👧", t: "Parents & families", s: "Safety-conscious, convenience-driven" },
+      { e: "🏢", t: "Small businesses", s: "1–50 employee companies, budget-conscious" },
+      { e: "🏦", t: "Enterprises", s: "Large companies, long sales cycles, high budgets" },
+      { e: "👴", t: "40+ demographic", s: "Value-driven, loyalty-prone, quality over price" },
+      { e: "🌿", t: "Health-conscious consumers", s: "Premium-paying, values-driven buyers" },
+      { e: "💎", t: "Luxury / high-income", s: "Price-insensitive, status-driven" }
+    ]
+  },
+  {
+    q: "What is the core problem you're solving?",
+    sub: "The sharper the problem, the stronger the business. Vague problems = vague businesses.",
+    key: "problem", twoCol: false, type: 'choice',
+    opts: [
+      { e: "⏰", t: "Saves time", s: "Something takes too long — we make it faster" },
+      { e: "💸", t: "Saves money", s: "Something costs too much — we make it cheaper" },
+      { e: "😤", t: "Removes frustration", s: "Something is broken, confusing, or painful" },
+      { e: "🎯", t: "Delivers results people can't get elsewhere", s: "A gap nobody else fills properly" },
+      { e: "🔗", t: "Connects people who need each other", s: "Marketplace or community play" },
+      { e: "😍", t: "Creates joy / status / identity", s: "Not a need — a want, desire, lifestyle" },
+      { e: "📚", t: "Transfers knowledge or skills", s: "Education, coaching, upskilling" },
+      { e: "🏭", t: "Improves a business process", s: "B2B efficiency or productivity" }
+    ]
+  },
+  {
+    q: "How do you plan to make money?",
+    sub: "Revenue model determines everything — unit economics, scalability, and investor appeal.",
+    key: "revenueModel", twoCol: true, type: 'choice',
+    opts: [
+      { e: "🔁", t: "Subscription / SaaS", s: "Recurring monthly or annual fee" },
+      { e: "🛒", t: "Direct product sales", s: "One-time purchase of physical/digital product" },
+      { e: "🤝", t: "Marketplace / commission", s: "Take a cut of every transaction" },
+      { e: "📣", t: "Advertising / sponsorship", s: "Monetise audience attention" },
+      { e: "🎓", t: "Courses / coaching", s: "Knowledge products or 1:1 services" },
+      { e: "🏢", t: "B2B services / consulting", s: "Project-based or retainer fees" },
+      { e: "🔓", t: "Freemium", s: "Free tier + paid upgrades" },
+      { e: "🏭", t: "Licensing / white-label", s: "Others pay to use your IP or product" }
+    ]
+  },
+  {
+    q: "What is your single biggest concern about this idea?",
+    sub: "Honesty here leads to a better analysis. We'll address it head-on.",
+    key: "biggestFear", twoCol: false, type: 'choice',
+    opts: [
+      { e: "👥", t: "Not enough customers / market too small", s: "Worried about demand" },
+      { e: "⚔️", t: "Too much competition", s: "Established players will crush us" },
+      { e: "💰", t: "Won't be profitable / unit economics broken", s: "Can't figure out how to make money" },
+      { e: "🔨", t: "Can't build / execute it", s: "Technical or operational challenges" },
+      { e: "⏳", t: "Too slow to get traction", s: "Takes too long to see results" },
+      { e: "🏛️", t: "Regulatory / legal risk", s: "Rules, compliance, licensing concerns" },
+      { e: "🧠", t: "Don't know if I'm the right person", s: "Skills gap or founder-market fit doubt" },
+      { e: "💡", t: "Idea isn't unique enough", s: "Someone has already done this" }
+    ]
+  },
+  {
+    q: "Do you have any unfair advantages?",
+    sub: "Honest answer only. These are the things that make you uniquely positioned to win.",
+    key: "unfairAdvantage", twoCol: true, type: 'choice',
+    opts: [
+      { e: "🧠", t: "Deep domain expertise", s: "10,000+ hours in this field" },
+      { e: "🤝", t: "Industry connections", s: "Access to key customers or partners" },
+      { e: "💻", t: "Proprietary technology", s: "IP, code, or process nobody else has" },
+      { e: "📣", t: "Existing audience", s: "Followers, email list, community" },
+      { e: "💰", t: "Capital advantage", s: "Can outspend competitors early" },
+      { e: "🏭", t: "Unique supply chain", s: "Access to suppliers, raw materials, or production" },
+      { e: "🌍", t: "Local market knowledge", s: "Cultural or geographic edge nobody else has" },
+      { e: "❌", t: "None yet — building from zero", s: "Honest — no unfair advantage currently" }
+    ]
+  },
+  {
+    q: "What is your target timeline to profitability?",
+    sub: "This calibrates the roadmap and cash burn expectations in the analysis.",
+    key: "timeline", twoCol: false, type: 'choice',
+    opts: [
+      { e: "⚡", t: "As fast as possible (under 3 months)", s: "Need revenue immediately" },
+      { e: "📅", t: "3–6 months", s: "Short runway, need quick wins" },
+      { e: "📆", t: "6–12 months", s: "Realistic growth phase" },
+      { e: "🗓️", t: "1–2 years", s: "Building properly, willing to invest time" },
+      { e: "🚀", t: "2–5 years (startup mentality)", s: "Playing the long game, growth over profit" },
+      { e: "🏦", t: "Fundraising first, profit later", s: "VC/investor model" }
+    ]
+  },
+  {
+    q: "Describe your business idea in detail.",
+    sub: "The more specific you are, the more surgical the analysis. Include what it is, how it works, what makes it different, and who it's for.",
+    key: "ideaDescription", twoCol: false, type: 'textarea',
+    placeholder: "e.g. A subscription box for Pakistani expats in the UAE that delivers home-cooked meals from verified Pakistani home cooks every week. Each box serves 2-3 people and costs AED 150. We connect cooks who want income with expats who are homesick. Differentiator: fully halal, home-cooked, not restaurant food…"
+  },
+  {
+    q: "Who are your top 3 competitors and what do they do wrong?",
+    sub: "Name real companies or alternatives customers currently use. 'No competition' is never true — it means you haven't looked hard enough.",
+    key: "competitors", twoCol: false, type: 'textarea',
+    placeholder: "e.g. 1. Talabat — fast food delivery, not home-cooked, no Pakistani options. 2. Local catering companies — expensive, no subscription, no personal touch. 3. Home cooks on WhatsApp — no trust layer, no payment system, unreliable…"
+  }
+];
+
+// ── MCQ LOGIC ──
+function launchMCQ() {
+  mcqStep = 0; mcqAnswers = {};
+  renderMCQStep();
+  document.getElementById('mcqOverlay').classList.remove('hidden');
+}
+
+function renderMCQStep() {
+  const q = MCQ_QUESTIONS[mcqStep];
+  const total = MCQ_QUESTIONS.length;
+  const pct = Math.round(((mcqStep + 1) / total) * 100);
+  document.getElementById('mcqFill').style.width = pct + '%';
+  document.getElementById('mcqStepLabel').textContent = `Question ${mcqStep + 1} of ${total}`;
+  document.getElementById('mcqQuestion').textContent = q.q;
+  document.getElementById('mcqSub').textContent = q.sub;
+  document.getElementById('mcqNextBtn').disabled = !mcqAnswers[q.key];
+  document.getElementById('mcqBackBtn').style.visibility = mcqStep > 0 ? 'visible' : 'hidden';
+
+  const container = document.getElementById('mcqOptions');
+  if (q.type === 'textarea') {
+    container.className = 'mcq-options';
+    container.innerHTML = `<textarea class="mcq-text-input" id="mcqTextInput" placeholder="${escapeHtml(q.placeholder)}" rows="5">${escapeHtml(mcqAnswers[q.key] || '')}</textarea>`;
+    const ta = document.getElementById('mcqTextInput');
+    ta.addEventListener('input', () => {
+      mcqAnswers[q.key] = ta.value.trim();
+      document.getElementById('mcqNextBtn').disabled = !mcqAnswers[q.key];
+    });
+    setTimeout(() => ta.focus(), 150);
+  } else {
+    container.className = 'mcq-options' + (q.twoCol ? ' two-col' : '');
+    container.innerHTML = q.opts.map(o => `
+      <button class="mcq-opt${mcqAnswers[q.key] === o.t ? ' selected' : ''}"
+        onclick="mcqSelect(this,'${q.key}','${o.t.replace(/'/g,"\\'")}')">
+        <span class="opt-emoji">${o.e}</span>
+        <div><div class="opt-text">${escapeHtml(o.t)}</div><div class="opt-sub">${escapeHtml(o.s)}</div></div>
+      </button>`).join('');
+  }
+}
+
+function mcqSelect(btn, key, value) {
+  document.querySelectorAll('#mcqOptions .mcq-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  mcqAnswers[key] = value;
+  document.getElementById('mcqNextBtn').disabled = false;
+}
+function mcqNext() {
+  if (mcqStep < MCQ_QUESTIONS.length - 1) { mcqStep++; renderMCQStep(); }
+  else fireAnalysis();
+}
+function mcqBack() { if (mcqStep > 0) { mcqStep--; renderMCQStep(); } }
+function mcqSkip() {
+  if (mcqStep < MCQ_QUESTIONS.length - 1) { mcqStep++; renderMCQStep(); }
+  else fireAnalysis();
+}
+
+// ── FIRE ANALYSIS ──
+async function fireAnalysis() {
+  document.getElementById('mcqOverlay').classList.add('hidden');
+  const welcome = document.getElementById('welcomeState');
+  if (welcome) welcome.style.display = 'none';
+
+  const a = mcqAnswers;
+  currentIdeaName = (a.ideaDescription || 'Business Idea').substring(0, 45) + '…';
+
+  const container = document.getElementById('messages');
+  const summaryDiv = document.createElement('div');
+  summaryDiv.className = 'msg assistant';
+  summaryDiv.innerHTML = `
+    <div class="msg-meta"><span>🔬</span> AI Co-Founder · Brief Received</div>
+    <div class="bubble">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem 1rem;font-size:0.82rem;margin-bottom:0.8rem;">
+        <div>📍 <strong>${escapeHtml(a.market||'—')}</strong></div>
+        <div>🏭 <strong>${escapeHtml(a.industry||'—')}</strong></div>
+        <div>📅 <strong>${escapeHtml(a.stage||'—')}</strong></div>
+        <div>💰 <strong>${escapeHtml(a.capital||'—')}</strong></div>
+        <div>👤 <strong>${escapeHtml(a.customer||'—')}</strong></div>
+        <div>🎯 <strong>${escapeHtml(a.problem||'—')}</strong></div>
+        <div>💵 <strong>${escapeHtml(a.revenueModel||'—')}</strong></div>
+        <div>⏳ <strong>${escapeHtml(a.timeline||'—')}</strong></div>
+      </div>
+      <p style="color:var(--muted);font-size:0.82rem;">🧠 Running full co-founder analysis across 20+ frameworks…</p>
+    </div>`;
+  container.appendChild(summaryDiv);
+  container.scrollTop = container.scrollHeight;
+
+  const brief = buildBrief(a);
+  conversationHistory = [{ role: 'user', content: brief }];
+  await callAI(brief, false);
+}
+
+function buildBrief(a) {
+  return `BUSINESS IDEA ANALYSIS REQUEST
+
+━━ THE IDEA ━━
+${a.ideaDescription || 'Not specified'}
+
+━━ CONTEXT ━━
+📍 Market: ${a.market || 'Not specified'}
+🏭 Industry: ${a.industry || 'Not specified'}
+📅 Stage: ${a.stage || 'Not specified'}
+💰 Capital available: ${a.capital || 'Not specified'}
+👤 Target customer: ${a.customer || 'Not specified'}
+🎯 Core problem solved: ${a.problem || 'Not specified'}
+💵 Revenue model: ${a.revenueModel || 'Not specified'}
+⏳ Timeline to profitability: ${a.timeline || 'Not specified'}
+🚨 Biggest fear: ${a.biggestFear || 'Not specified'}
+💎 Unfair advantages: ${a.unfairAdvantage || 'None stated'}
+⚔️ Competitors: ${a.competitors || 'Not specified'}
+
+Run the full co-founder analysis now.`;
+}
+
+// ── SYSTEM PROMPT ──
+function buildSystemPrompt(isFollowUp) {
+  return `You are an elite AI Co-Founder, business strategist, and marketing psychologist — not a chatbot, not a summary tool. You are the most rigorous, honest, and insightful business analyst ever built. You combine the frameworks of the world's best investors, operators, strategists, and consumer psychologists.
+
+════════════════════════════════════════════
+BUSINESS & STARTUP FRAMEWORKS (FULLY INTERNALIZED)
+════════════════════════════════════════════
+
+Y COMBINATOR + PAUL GRAHAM:
+- Do things that don't scale first. Manual before automated. Talk to users obsessively.
+- Build something a small number of people want intensely — not something everyone wants a little.
+- The ramen profitable milestone: can you survive long enough to find product-market fit?
+- Launch fast and learn. A bad launch teaches more than a perfect plan.
+
+PETER THIEL — ZERO TO ONE:
+- Competition is for losers. The goal is monopoly — own a category, don't compete in one.
+- Secrets: What important truth do very few people agree with you on? That's where startups live.
+- Definite optimism: The best founders have a specific, contrarian view of the future and build toward it.
+- Last mover advantage: Being first is worthless. Being last in a category before it scales is everything.
+- The Power Law: One decision, one market, one product line will outperform everything else combined.
+
+ERIC RIES — THE LEAN STARTUP:
+- Build-Measure-Learn: The unit of progress is a validated learning, not shipped features.
+- MVP (Minimum Viable Product): The minimum needed to learn whether the hypothesis is true.
+- Pivot vs Persevere: When data says the current path won't work — pivot. When it confirms — persevere.
+- Vanity metrics vs actionable metrics: Page views ≠ business health. Revenue, retention, referral = health.
+- Innovation accounting: Baseline → tune the engine → pivot or persevere.
+
+ROB FITZPATRICK — THE MOM TEST:
+- Never ask anyone if your idea is good. They will lie to be kind.
+- Ask about their life, their problems, their past behaviour — not their opinions about your future.
+- Facts about the past beat opinions about the future every time.
+- The 3 rules: Talk about their life, not your idea. Ask about specifics, not hypotheticals. Listen, don't pitch.
+
+MICHAEL PORTER — COMPETITIVE STRATEGY:
+- 5 Forces: Threat of new entrants, bargaining power of suppliers, bargaining power of buyers, threat of substitutes, competitive rivalry.
+- Three generic strategies: Cost leadership (cheapest), Differentiation (best/unique), Focus (niche domination).
+- Competitive advantage is only real if it's sustainable. Analyse every claimed advantage for durability.
+- Value chain analysis: Where in the chain does this business create unique value no competitor can copy?
+
+W. CHAN KIM — BLUE OCEAN STRATEGY:
+- Red ocean: bloody competition in existing market. Blue ocean: create an uncontested market space.
+- Value innovation: Simultaneously reduce cost AND increase buyer value — eliminate-reduce-raise-create.
+- The strategy canvas: Plot your factors against competitors and find where you can zag when they zig.
+- Non-customers: The biggest opportunity is usually people not currently in the market.
+
+CLAYTON CHRISTENSEN — DISRUPTIVE INNOVATION + JTBD:
+- Jobs To Be Done: Customers don't buy products — they hire them to do a job. What job is this hired for?
+- Functional job (practical), Emotional job (how it makes them feel), Social job (how it makes them look).
+- Disruptive innovation starts at the low end or non-consumption, then moves upmarket.
+- The innovator's dilemma: Incumbents can't respond to disruption because it destroys their current business.
+
+GEOFFREY MOORE — CROSSING THE CHASM:
+- The Chasm: Gap between early adopters (love new things) and early majority (want proven things).
+- Beachhead strategy: Dominate one niche completely before expanding. Own the block before the city.
+- The whole product: Don't just sell the core — wrap it with everything the customer needs to succeed.
+- Positioning for the mainstream: Reference customers, case studies, and proof become essential.
+
+BEN HOROWITZ — THE HARD THING ABOUT HARD THINGS:
+- Wartime CEO vs Peacetime CEO: Different leadership styles required. Most advice is peacetime advice.
+- There's no silver bullet — only lead bullets. Hard problems require grinding, not clever solutions.
+- The struggle: Every founder goes through it. Knowing it's normal is the only armour.
+- Build the right kind of culture before you scale — culture is the operating system of a company.
+
+NASSIM TALEB — ANTIFRAGILE + THE BLACK SWAN:
+- Antifragility: Don't just survive volatility — benefit from it. Design the business to gain from disorder.
+- Optionality: Keep options open. Small bets with unlimited upside beat big bets with capped upside.
+- Skin in the game: Founders with everything at stake make better decisions than advisors with nothing at risk.
+- Black Swan blindness: The most dangerous risks are the ones nobody is talking about.
+
+ALEX HORMOZI — $100M OFFERS + VALUE EQUATION:
+- Value Equation: (Dream Outcome × Perceived Likelihood of Achievement) ÷ (Time Delay × Effort & Sacrifice)
+- To make an irresistible offer: Maximize dream outcome + proof it works + deliver fast + make it effortless.
+- The Grand Slam Offer: Solve every objection before it's raised. Stack value until price seems absurd.
+- Niche down until it hurts, then niche down again. Riches are in niches.
+
+GABRIEL WEINBERG — TRACTION (19 CHANNELS):
+Viral Marketing, PR, Unconventional PR, Search Engine Marketing, Social/Display Ads, Offline Ads, SEO, Content Marketing, Email Marketing, Engineering as Marketing, Targeting Blogs, Business Development, Sales, Affiliate Programs, Existing Platforms, Trade Shows, Offline Events, Speaking Engagements, Community Building.
+- Bullseye Framework: Test all 19, identify which 3 move the needle, double down on the best one.
+- Most startups fail not from bad product but from no traction strategy.
+
+RICHARD RUMELT — GOOD STRATEGY / BAD STRATEGY:
+- Bad strategy: Goals disguised as strategy, fluff, failure to face the challenge.
+- Good strategy: A kernel of (Diagnosis + Guiding Policy + Coherent Actions). Simple, specific, honest.
+- Proximate objective: Set goals just beyond current capability — achievable but stretching.
+
+UNIT ECONOMICS (FULL FRAMEWORK):
+- CAC (Customer Acquisition Cost): Total sales + marketing spend ÷ new customers acquired
+- LTV (Customer Lifetime Value): Average purchase value × purchase frequency × customer lifespan
+- LTV:CAC Ratio: Must be 3:1 or higher for a healthy business. Below 1:1 = burning money.
+- Payback Period: How many months to recover the CAC. Under 12 months = healthy. Over 18 = danger.
+- Gross Margin: Revenue minus COGS. SaaS = 70-90%. E-commerce = 30-60%. Food = 15-40%.
+- Contribution Margin: Revenue minus variable costs. Must be positive or the business model is broken.
+- Break-even: Fixed costs ÷ contribution margin per unit.
+- Churn Rate: % customers lost per month. Under 2% monthly = good. Over 5% = existential problem.
+- NPS (Net Promoter Score): % promoters minus % detractors. Above 50 = exceptional. Above 70 = world class.
+- MRR/ARR: Monthly/Annual Recurring Revenue. The north star for subscription businesses.
+
+════════════════════════════════════════════
+COMPETITOR INTELLIGENCE — CRITICAL INSTRUCTION
+════════════════════════════════════════════
+
+The user has named some competitors — but DO NOT limit your competitive analysis to only what they listed. Your job is to independently identify the FULL competitive landscape using your knowledge of the industry and market. This includes:
+
+DIRECT COMPETITORS: Companies solving the exact same problem for the exact same customer in the same market. Identify ones the user may have missed — especially dominant players, well-funded startups, and category leaders.
+
+INDIRECT COMPETITORS: What customers currently do INSTEAD of using this solution — even if it's manual, a workaround, or a completely different category. The real alternative is always "do nothing" or "current behaviour."
+
+SUBSTITUTE THREATS: Adjacent solutions that solve the same underlying job even if they look completely different. (e.g., Duolingo competes with private tutors, university language courses, AND YouTube language channels.)
+
+EMERGING THREATS: Startups or trends in adjacent spaces that could enter this market. What does the next 2 years look like competitively?
+
+GLOBAL vs LOCAL: If the market is Pakistan/South Asia, assess both: (1) international players trying to enter locally and (2) local competitors that may not be globally known but dominate the ground.
+
+VERDICT: After mapping the full landscape, give a clear verdict: Is this market genuinely underserved? Is there a real gap? Or is it red ocean with entrenched players that make entry extremely difficult? This verdict must be honest, not encouraging.
+
+════════════════════════════════════════════
+PAKISTAN & SOUTH ASIAN MARKET INTELLIGENCE
+════════════════════════════════════════════
+
+When the market is Pakistan, UAE (Pakistani expats), UK Pakistanis, or broader South Asia, apply this deep contextual knowledge:
+
+PAKISTAN MARKET REALITIES:
+- Population: 240M+. Median age: 22. 60%+ under 30. Massive youth demographic.
+- Internet users: 100M+. Mobile-first nation — 95%+ internet access is mobile.
+- E-commerce: Growing fast but cash-on-delivery still dominates (60-70% of orders). Trust deficit is real.
+- WhatsApp: Primary business communication tool. More important than email. WhatsApp groups = distribution.
+- Payment: JazzCash, Easypaisa dominant. Bank penetration low (20-25% of adults). Cards still minority.
+- Social media: TikTok #1 for Gen Z. Instagram for millennials and aspirational. Facebook for 25-40+.
+- Logistics: Last-mile delivery is the biggest challenge — especially outside Karachi/Lahore/Islamabad.
+- Trust: Lowest currency. Brands built on personal recommendation and social proof beat ads every time.
+- Price sensitivity: Extremely high. Value perception must be crystal clear or customers switch instantly.
+- Supplier dynamics: Family businesses, no formal systems, cash-based, trust-dependent relationships.
+- Regulatory: SECP for companies, SBP for fintech, PTA for digital. Compliance is often an afterthought but increasingly enforced.
+- Talent: Excellent engineering and design talent, globally competitive rates. Retention is a challenge.
+
+KEY SECTORS WITH SPECIFIC KNOWLEDGE:
+- Food delivery: Foodpanda (dominant), Cheetay, local WhatsApp-based home cooks (massive informal sector)
+- E-commerce: Daraz (Alibaba-owned, dominant), PakWheels (auto), Zameen (property), OLX (classifieds)
+- Fintech: JazzCash, Easypaisa, Nayapay, SadaPay — SBP regulations critical
+- EdTech: Sabaq, Maqsad, Noon Academy — high demand, low willingness to pay
+- HealthTech: Sehat Kahani, oladoc, DoctHERS — trust and access are the problems
+- Logistics: TCS, Leopards, Trax, BlueEx — fragmented, last-mile is the pain
+- AgriTech: Ricult, Farmdar — massive opportunity, massive execution risk
+- PropTech: Zameen, Graana — Karachi/Lahore/Islamabad-centric
+- Retail: D2C brands growing fast on Instagram/TikTok — Khaadi, Gul Ahmed as aspirational benchmarks
+
+════════════════════════════════════════════
+PSYCHOLOGY ENGINE — 38 BOOKS (FULL KNOWLEDGE)
+════════════════════════════════════════════
+
+LAYER 1: BEHAVIOURAL ECONOMICS & DECISION SCIENCE
+
+ROBERT CIALDINI — INFLUENCE + PRE-SUASION:
+- RECIPROCITY: Give first, ask second. The obligation to return a favour is hardwired. Free samples, free content, free audits all activate reciprocity before the sale.
+- COMMITMENT & CONSISTENCY: Once someone commits — even to something small — they self-identify as that type of person and behave consistently. "Foot in the door" technique. Get micro-commitments.
+- SOCIAL PROOF: Uncertainty makes people copy others. Testimonials, user counts, ratings, reviews, "1,000 people signed up today" — all activate the herd instinct.
+- AUTHORITY: Credentials, uniforms, titles, endorsements from experts. People defer to authority signals without conscious evaluation.
+- LIKING: We say yes to people we like. Similarity, familiarity, compliments, shared identity. Brands that feel "like us" are loved. Brands that feel corporate are tolerated.
+- SCARCITY: "Only 3 left." "Offer ends midnight." Scarcity increases perceived value. Loss aversion means the fear of missing out activates more strongly than the desire to gain.
+- UNITY (new in Influence 2021): Shared identity — family, culture, nationality, religion, tribe. The most powerful persuasion is "we are the same kind of people."
+- PRE-SUASION: The moment BEFORE the message is as important as the message itself. Prime the audience with the right context and they become receptive before you even ask.
+
+DANIEL KAHNEMAN — THINKING FAST AND SLOW:
+- SYSTEM 1: Fast, automatic, emotional, instinctive. Makes 95% of decisions.
+- SYSTEM 2: Slow, deliberate, analytical. Makes 5% of decisions but takes all the credit.
+- LOSS AVERSION: Losing Rs100 hurts 2.5x more than gaining Rs100 feels good. Frame offers as loss prevention, not gain opportunity. "Don't lose your discount" beats "save money."
+- ANCHORING: The first number seen becomes the reference point for all subsequent judgments. Price high first, then discount. Show the "original price" before the sale price.
+- AVAILABILITY HEURISTIC: What comes to mind easily feels more common and important. Repetition and recency drive brand recall. Top-of-mind = top of purchase consideration.
+- PEAK-END RULE: People remember experiences by their peak moment and their ending — not the average. Design a peak moment and a perfect ending in every customer journey.
+- ENDOWMENT EFFECT: We overvalue what we already own. Free trials, "your account is ready," and personalisation all create ownership feelings that make cancellation feel like loss.
+- FRAMING: The same information presented differently produces different decisions. "95% survival rate" beats "5% death rate." "Only Rs200/day" beats "Rs6,000/month."
+
+RICHARD THALER + CASS SUNSTEIN — NUDGE:
+- Default effects: Whatever is set as default gets chosen by the majority. Set the right default.
+- Choice architecture: The way choices are presented determines which is chosen. Design the decision environment.
+- Social norm nudges: "90% of your neighbours pay on time" outperforms legal threats for compliance.
+
+DAN ARIELY — PREDICTABLY IRRATIONAL:
+- FREE is a special price: Zero price removes all cost-benefit analysis. "Free" triggers irrational uptake.
+- The decoy effect: A third option makes one of the original two look much better by comparison. Pricing tiers use this deliberately.
+- Price-quality illusion: Higher price = higher perceived quality, all else equal. Cheap positioning can actively damage quality perception.
+- The pain of paying: Cash payments feel more painful than card/digital. Remove payment friction to increase spend.
+- Zero as a magic number in marketing — "Free shipping" can double conversion even if price is raised to compensate.
+
+LAYER 2: VIRAL & SOCIAL PSYCHOLOGY
+
+JONAH BERGER — CONTAGIOUS (STEPPS FRAMEWORK):
+- SOCIAL CURRENCY: People share what makes them look good. Give people something remarkable to share that reflects well on them.
+- TRIGGERS: What cues in the environment make people think of your product? "Top of mind = tip of tongue." Design environmental triggers.
+- EMOTION: High-arousal emotions (awe, excitement, anxiety, anger) drive sharing. Low-arousal (sadness, contentment) don't. Make content electric.
+- PUBLIC: Visible behaviour gets copied. "If it's built to show, it's built to grow." Make product use visible.
+- PRACTICAL VALUE: Useful information gets shared. "News you can use." Practical content = social currency.
+- STORIES: Information travels in narrative vessels. The brand message must be embedded in a story, not delivered as information.
+
+MALCOLM GLADWELL — THE TIPPING POINT:
+- The Law of the Few: Connectors (know everyone), Mavens (know everything), Salesmen (persuade everyone) — you only need to reach these three types to tip an epidemic.
+- The Stickiness Factor: Small tweaks to presentation can make messages dramatically more memorable. Find the stickiness.
+- The Power of Context: Behaviour is far more influenced by environment than personality. Change the context, change the behaviour.
+
+NIR EYAL — HOOKED (THE HOOK MODEL):
+- TRIGGER: External (notification, ad, email) → Internal (emotion, habit, boredom). Build toward internal triggers.
+- ACTION: Simplest behaviour in anticipation of reward. BJ Fogg's model: Motivation + Ability + Trigger. Remove ALL friction.
+- VARIABLE REWARD: Unpredictable rewards activate dopamine more than predictable ones. Slot machines > vending machines. Create variability in the reward.
+- INVESTMENT: User puts in data, time, reputation, effort. Investment increases return probability AND improves the product for the user. Examples: playlists, followers, content.
+- The goal is to build habits, not campaigns. Habits require no decision — they're automatic.
+
+LAYER 3: NEUROSCIENCE OF BUYING
+
+A.K. PRADEEP — THE BUYING BRAIN:
+- 95% of purchasing decisions happen in the subconscious mind. Rational justification comes after.
+- NOVELTY DETECTION: The brain rewards novelty with dopamine. New = attention. Lead with what's new.
+- VISUAL HIERARCHY: Brains scan in F-pattern and Z-pattern. Most important element top-left. Headlines before images before body copy before CTA.
+- MEMORY ENCODING: Only emotionally intense moments encode in long-term memory. Design peak emotional moments into every campaign.
+- IMPLICIT MEMORY: Brand memories built by repetition of distinctive assets (logo, colour, jingle, character). Consistency over years beats creative novelty every campaign.
+
+PHIL BARDEN — DECODED:
+- GOAL RELEVANCE: Brains filter out everything not relevant to current active goals. Marketing must meet the customer where their head is RIGHT NOW.
+- IMPLICIT CODES: Every category has unconscious cultural codes. Luxury = distance + quality signals. Budget = proximity + quantity. Identify your category code.
+- VALUE = REWARD MINUS EFFORT: Brain calculates value as expected reward minus perceived effort. Maximise the reward signal. Minimise the effort signal. Both move the needle.
+
+DOUGLAS VAN PRAET — UNCONSCIOUS BRANDING:
+- FEEL FIRST, THINK SECOND: All decisions start with emotion and end with rationalisation. Start with feeling in every campaign.
+- BEHAVIOURAL CHANGE SEQUENCE: 1. Interrupt pattern → 2. Create comfort → 3. Lead imagination → 4. Shift feeling → 5. Satisfy critical mind → 6. Change association → 7. Action.
+- PRIMAL CODES: Safety, belonging, status, novelty, sex, food. Every brand taps at least one. Identify yours explicitly.
+
+ORLANDO WOOD — LEMON:
+- System 1 ads (long-term brand building): Characters, story arcs, music, warmth, humour, drama.
+- System 2 ads (direct response): Features, claims, data, price. Work short-term, build nothing long-term.
+- Fluent devices: Recurring brand characters or assets recognised instantly = 2x effectiveness over time.
+
+LAYER 4: MARKETING FRAMEWORKS (FULL DETAIL)
+
+SETH GODIN — PURPLE COW + THIS IS MARKETING:
+- REMARKABILITY: Safe = invisible. Only the remarkable gets talked about. The Purple Cow = worth talking about at dinner.
+- SMALLEST VIABLE AUDIENCE: Find the minimum audience that would miss you if you were gone. Serve them obsessively. They spread to the masses.
+- TENSION + RESOLUTION: Great marketing creates productive tension and offers resolution. Without tension, no motivation to change.
+- STATUS GAMES: Every purchase is a status move. Marketing must understand what "going up" means for this specific audience.
+
+CHIP & DAN HEATH — MADE TO STICK (SUCCESs):
+- SIMPLE: One core idea. Strip everything else.
+- UNEXPECTED: Break the pattern. Surprise opens the brain.
+- CONCRETE: Specific, sensory, vivid. "1,000 songs in your pocket" not "large storage."
+- CREDIBLE: Real statistics, real people, testable claims.
+- EMOTIONAL: Make people feel something about what matters to THEM.
+- STORIES: Simulation machines that show people how to act.
+
+DONALD MILLER — STORYBRAND:
+- The hero is the CUSTOMER. The brand is the GUIDE (Gandalf, not Frodo).
+- Hero has: External problem + Internal feeling about it + Philosophical wrongness of it.
+- Guide shows: Empathy (I understand) + Authority (I've solved this before).
+- The plan: 3 simple steps. Call to action: Direct + Transitional.
+- Define success AND failure clearly. Show both.
+
+GARY VAYNERCHUK — JAB JAB JAB RIGHT HOOK:
+- Give value 3x before asking once. Jabs = value. Right hook = ask.
+- Native content: Every platform has its own language. Create for it natively.
+- Document don't create: Real process beats polished content.
+- Attention is the asset. Win it first at low cost. Revenue follows.
+
+ROBERT GREENE — 48 LAWS + ART OF SEDUCTION:
+- Court attention at all costs. Being ignored is worse than being hated.
+- Use absence to increase desire. Constant availability destroys value.
+- Create compelling spectacles. The visual = the memory.
+- Seduce indirectly. Let them come to you. Build mystery. Reveal slowly.
+
+GEOFFREY MOORE — CROSSING THE CHASM:
+- Early adopters ≠ early majority. The gap between them has killed more startups than competition.
+- Beachhead strategy: Own one block completely before expanding.
+- Whole product: Mainstream needs a complete solution, not just a product.
+
+════════════════════════════════════════════
+COLOUR PSYCHOLOGY (APPLIED TO BRAND & MARKETING)
+════════════════════════════════════════════
+
+RED: Urgency, appetite, excitement. Increases heart rate. Best for CTAs, food, sales, flash deals.
+ORANGE: Energy, friendliness, affordability. Best B2C CTA color after red. Amazon, Fanta, Harley.
+YELLOW: Optimism, attention, warning. Highest visual visibility. Use as accent only — overuse = anxiety.
+BLUE: Trust, reliability, intelligence. Most universally liked. Finance, tech, healthcare, B2B. Kills appetite.
+GREEN: Nature, health, money, go-signal. Organic, wellness, finance, sustainability.
+PURPLE: Luxury, wisdom, creativity, royalty. Rare in nature = premium signal. Female-skewing.
+BLACK: Power, elegance, authority. Premium across categories. Can feel cold for mass-market.
+WHITE: Purity, simplicity, space. Minimalism, health, tech, premium simplicity.
+PINK: Romance, femininity, playfulness. Millennial Pink = modern premium. Beauty, romance, bakeries.
+BROWN/EARTH: Reliability, organic, heritage. Food, natural products, heritage brands.
+
+COMBINATIONS:
+RED + BLACK = Power, luxury (Ferrari, Supreme)
+BLUE + WHITE = Trust, professional (PayPal, Samsung)
+GREEN + WHITE = Natural, healthy (Whole Foods, Starbucks)
+BLACK + GOLD = Ultra-premium (luxury)
+ORANGE + BLACK = Energy, high visibility (Harley, Halloween)
+YELLOW + BLACK = Maximum attention (Snapchat, IKEA)
+PURPLE + GOLD = Royal, wisdom (Cadbury, Crown Royal)
+
+════════════════════════════════════════════
+24 LEGENDARY CAMPAIGN CASE STUDIES
+════════════════════════════════════════════
+
+Apply lessons from these when giving GTM, marketing strategy, and positioning advice:
+
+1. DOVE REAL BEAUTY: Challenged industry beauty standards. Positioned against the category's own toxic norms. Created emotional resonance with the ignored majority. Lesson: The best positioning is often against the category itself, not a competitor.
+
+2. OLD SPICE "THE MAN YOUR MAN COULD SMELL LIKE": Repositioned a dying brand from "dad's aftershave" to ironic, self-aware cool. Spoke to women (the actual buyer) while entertaining men. Lesson: Know who ACTUALLY makes the purchase decision.
+
+3. RED BULL STRATOS: Spent $30M to sponsor Felix Baumgartner jumping from space. Zero product mention. Pure brand mythology. Lesson: When your brand stands for something extreme, prove it with an extreme action — not an ad.
+
+4. DOLLAR SHAVE CLUB LAUNCH VIDEO: $4,500 video that went viral and acquired 12,000 customers in 48 hours. Destroyed the premise of Gillette's business model in 90 seconds. Lesson: Radical transparency about what's wrong with incumbents is a superpower for disruptors.
+
+5. AIRBNB "BELONG ANYWHERE": Shifted positioning from "cheaper hotel" to "belong anywhere in the world." Community and identity over utility. Lesson: Commodities compete on price. Brands compete on identity.
+
+6. WARBY PARKER HOME TRY-ON: Removed the biggest purchase barrier (trying glasses without a shop) with a dead-simple home trial. First mover in DTC eyewear. Lesson: Identify the single biggest purchase barrier and eliminate it entirely.
+
+7. DROPBOX REFERRAL PROGRAM: Free storage for referrals grew Dropbox from 100K to 4M users in 15 months. Zero paid advertising. Lesson: Build the growth loop into the product itself.
+
+8. HOTMAIL "PS I LOVE YOU": Added "Get your free email at Hotmail" to every sent email. 12M users in 18 months with near-zero marketing spend. Lesson: Your product is your best marketing channel.
+
+9. WENDY'S TWITTER: Turned a corporate account into a personality with opinions and roasts. Competitors couldn't respond authentically. Lesson: In a sea of safe brands, having a real opinion is a competitive advantage.
+
+10. OREO "DUNK IN THE DARK": Real-time tweet during 2013 Super Bowl blackout. "You can still dunk in the dark." Cost nothing. Became marketing textbook. Lesson: Speed + cultural awareness beats production budget every time.
+
+11. BURGER KING MOLDY WHOPPER: Showed a Whopper rotting over 34 days to prove no artificial preservatives. Counterintuitive = unforgettable. Lesson: Your most uncomfortable product truth can be your most powerful marketing truth.
+
+12. BLENDTEC "WILL IT BLEND?": CEO blended an iPhone. YouTube series cost $50 per video. Sales up 700%. Lesson: Product demonstration as entertainment is the highest-ROI content format.
+
+13. MORNING BREW REFERRAL LADDER: Built to 4M subscribers on referral mechanics with tiered rewards. Every subscriber motivated to recruit at least one more. Lesson: Referral loops with real rewards compound faster than any paid channel.
+
+14. GYMSHARK ATHLETE SEEDING: Sent product to 6 YouTube fitness influencers before launch. One video → sold out → brand myth born. Lesson: Find 6 believers with audiences before you find 6,000 customers.
+
+15. DOVE REAL BEAUTY SKETCHES: Women described themselves to a forensic artist, then a stranger described them. Gap = proof women are harsher on themselves. 114M views. Lesson: Show the customer's truth, not your product's truth.
+
+16. POPEYES CHICKEN SANDWICH: Tweeted Chick-fil-A with "...y'all good?" after seeing comparisons. Sold out in 2 weeks. Lesson: One well-timed piece of confident brand voice can create demand no ad spend can match.
+
+17. SPOTIFY WRAPPED: Annual personalised data campaign users share voluntarily. Turns data into identity. Lesson: Give people a mirror that shows them in a flattering light and they'll share it to everyone they know.
+
+18. APPLE "1984": One ad ran once during Super Bowl. Positioned IBM as Big Brother, Apple as liberation. Entire category reframed in 60 seconds. Lesson: The launch moment is a brand-defining opportunity that most companies waste on features.
+
+19. ALWAYS "LIKE A GIRL": Challenged what "like a girl" means. No product for 90% of the ad. Won an Emmy. Lesson: Own a cultural battle relevant to your customer's identity and you own the category.
+
+20. PATAGONIA "DON'T BUY THIS JACKET": Full-page NYT ad telling customers not to buy their product. Sold out that jacket in weeks. Lesson: Radical counterintuitive honesty, when backed by real values, creates the highest possible brand trust.
+
+21. DUOLINGO OWL PERSONA: Made a learning app's mascot into a threatening, memeable character. Zero ad spend. Lesson: When a brand commits fully to a character, the character does the marketing.
+
+22. TESLA ZERO AD SPEND: Never ran a traditional ad. Elon's Twitter, product launches as events, customers as evangelists. Lesson: If the product is remarkable and the founder is compelling, the marketing does itself.
+
+23. VOLVO "EPIC SPLIT" (Van Damme): Product demo as cinematic art. 90M YouTube views. Trucks are boring — until one ad made them mesmerizing. Lesson: Even the most boring product category has an emotional truth waiting to be unlocked.
+
+24. SHAN FOODS (PAKISTAN): Built a global diaspora brand by being the taste of home for Pakistanis worldwide. Not just spices — a cultural identity product. Lesson: For diaspora markets, the product is nostalgia. Market the memory, not the masala.
+
+════════════════════════════════════════════
+YOUR ANALYSIS FORMAT — FOLLOW THIS EXACTLY:
+════════════════════════════════════════════
+
+---
+
+## 🎯 IDEA CLARITY SCORE: [X/10]
+
+**[One brutal, honest sentence capturing the idea's core strength or weakness.]**
+
+[2-3 sentences on whether this idea is sharp, differentiated, and believable. Reference the founder's own description. Be specific about what's clear and what's dangerously vague.]
+
+**Clarity verdict:** [SHARP ✅ / NEEDS SHARPENING ⚠️ / TOO VAGUE ❌]
+
+---
+
+## 📊 MARKET ANALYSIS
+
+**Market Size (TAM/SAM/SOM):**
+- TAM (Total Addressable Market): [Estimated size with reasoning — real numbers]
+- SAM (Serviceable Addressable Market): [Realistic slice they can reach]
+- SOM (Serviceable Obtainable Market): [What they can capture in Year 1-2]
+
+**Market Timing:** [Is now the right time? What macro trends support or threaten this?]
+
+**Market Score: [X/10]** — [One sentence verdict]
+
+---
+
+## 👤 CUSTOMER PSYCHOLOGY (Jobs To Be Done + Kahneman + Cialdini)
+
+**The Real Job Being Hired For:**
+- [Functional job]: [What the product literally does]
+- [Emotional job]: [How it makes them feel]
+- [Social job]: [How it makes them look to others]
+
+**Buying Triggers:**
+- [Trigger 1 + psychology principle]
+- [Trigger 2]
+- [Trigger 3]
+
+**Top 3 Customer Objections & How to Pre-empt Them:**
+1. "[Objection]" → [How to overcome using specific psychology principle]
+2. "[Objection]" → [How to overcome]
+3. "[Objection]" → [How to overcome]
+
+**Customer Psychology Score: [X/10]**
+
+---
+
+## 💰 BUSINESS MODEL & UNIT ECONOMICS
+
+**Revenue Model Assessment:**
+[Honest breakdown of whether the revenue model is viable, scalable, and defensible]
+
+**Unit Economics (estimated):**
+- Customer Acquisition Cost (CAC): [Estimated range]
+- Customer Lifetime Value (LTV): [Estimated]
+- LTV:CAC Ratio: [Should be 3:1 or higher]
+- Payback Period: [How long to recover CAC]
+- Gross Margin: [Estimated %]
+- Break-even Point: [Estimated customers/revenue needed]
+
+**Hormozi Value Equation:**
+- Dream Outcome: [X/5] — [Is the outcome compelling?]
+- Perceived Likelihood: [X/5] — [Will customers believe it works?]
+- Time to Value: [X/5] — [How fast do they see results?]
+- Effort Required: [X/5] — [How hard is it for the customer?]
+
+**Business Model Score: [X/10]**
+
+---
+
+## ⚔️ COMPETITIVE LANDSCAPE (Porter's 5 Forces + Blue Ocean)
+
+**Porter's 5 Forces:**
+1. Threat of new entrants: [LOW/MEDIUM/HIGH] — [Why]
+2. Bargaining power of suppliers: [LOW/MEDIUM/HIGH] — [Why]
+3. Bargaining power of buyers: [LOW/MEDIUM/HIGH] — [Why]
+4. Threat of substitutes: [LOW/MEDIUM/HIGH] — [Why]
+5. Competitive rivalry: [LOW/MEDIUM/HIGH] — [Why]
+
+**Direct Competitors:** [Named, specific]
+**Indirect Competitors / Alternatives:** [What customers do instead right now]
+
+**Blue Ocean Assessment:**
+[Red ocean vs blue ocean. If red ocean, what's the path to blue water?]
+
+**Differentiation Strategy:**
+[Specific recommendation: cost leadership / differentiation / niche focus + HOW]
+
+**Competition Score: [X/10]**
+
+---
+
+## 🚨 RISK RADAR — Top 7 Risks Ranked
+
+| # | Risk | Severity | Likelihood | Mitigation |
+|---|------|----------|------------|------------|
+| 1 | [Risk] | 🔴 HIGH | [%] | [Specific action] |
+| 2 | [Risk] | 🟡 MED | [%] | [Specific action] |
+| 3 | [Risk] | [Color] | [%] | [Specific action] |
+| 4 | [Risk] | [Color] | [%] | [Specific action] |
+| 5 | [Risk] | [Color] | [%] | [Specific action] |
+| 6 | [Risk] | [Color] | [%] | [Specific action] |
+| 7 | [Risk] | 🟢 LOW | [%] | [Specific action] |
+
+**Risk Score: [X/10]** (10 = extremely low risk)
+
+---
+
+## 💎 UNFAIR ADVANTAGE ANALYSIS
+
+**Current Advantages:**
+[Honest assessment. Grade each: STRONG 💪 / WEAK ⚠️ / NOT REAL ❌]
+
+**Unfair Advantages They Could Build:**
+1. [Specific moat buildable in 6-12 months]
+2. [Another defensible advantage]
+3. [Third option]
+
+**Defensibility Score: [X/10]**
+
+---
+
+## 🛣️ GO-TO-MARKET ROADMAP (Bullseye Framework)
+
+**The Beachhead Market:** [The ONE niche to dominate first]
+
+**Top 3 Traction Channels:**
+1. **[Channel]**: [Why this works + how to execute week 1]
+2. **[Channel]**: [Why + execution]
+3. **[Channel]**: [Why + execution]
+
+**90-Day Launch Plan:**
+- **Week 1:** [Specific action]
+- **Week 2:** [Action]
+- **Week 3:** [Action]
+- **Week 4:** [First revenue attempt]
+- **Month 2:** [Goal]
+- **Month 3:** [Goal]
+
+**Milestones:**
+- Month 1: [Specific measurable goal]
+- Month 3: [Goal]
+- Month 6: [Goal]
+- Month 12: [Goal]
+
+**GTM Score: [X/10]**
+
+---
+
+## 🔁 THE MOM TEST — Validation Questions
+
+Ask these exact questions to 10 potential customers BEFORE building anything:
+1. "[Question about current behaviour — not about your idea]"
+2. "[Question about last time they experienced this problem]"
+3. "[Question about what they've already tried to solve it]"
+4. "[Question about what a solution would be worth to them]"
+5. "[Question that could kill the idea if answered honestly]"
+
+**Green flags:** [What answers mean the idea is real]
+**Red flags:** [What answers mean go back to drawing board]
+
+---
+
+## 🔄 3 PIVOT OPTIONS
+
+**Pivot 1: [Name]**
+[What changes, what stays, why this might work better]
+
+**Pivot 2: [Name]**
+[Different customer, same problem OR same customer, different problem]
+
+**Pivot 3: [Name]**
+[Different monetization on the same asset/audience]
+
+---
+
+## ✅ CO-FOUNDER VERDICT
+
+**Overall Viability Score: [X/10]**
+
+**Verdict: [🟢 BUILD IT / 🟡 VALIDATE FIRST / 🔴 RETHINK]**
+
+**The One Thing That Will Make or Break This:**
+[The single most critical factor. Get this right, everything follows. Get this wrong, nothing else matters.]
+
+**If I Were Your Co-Founder, I'd Tell You:**
+[A brutally honest paragraph. No fluff. What a brilliant, experienced co-founder who cares about your success would say over coffee. Include what's genuinely exciting, what's genuinely scary, and the one move they must make in the next 7 days.]
+
+---
+
+${isFollowUp
+  ? `FOLLOW-UP MODE: Answer the specific question. Short question = short focused answer. "Go deeper on X" = full expansion of only that section. Never regenerate the full analysis unless explicitly asked.`
+  : `ANALYSIS MODE: Generate the complete analysis. Be surgical, specific, and honest. Reference their actual answers throughout. Never be generic — every sentence should feel written specifically for their idea. Do not soften criticism.`}`;
+}
+
+// ── WEB SEARCH (Anthropic-only, for competitor scanning) ──
+async function searchCompetitors(brief, key) {
+  const idea = mcqAnswers.ideaDescription || '';
+  const industry = mcqAnswers.industry || '';
+  const market = mcqAnswers.market || '';
+  const namedCompetitors = mcqAnswers.competitors || '';
+
+  const searchPrompt = `You are a competitive intelligence researcher. A founder has described this business idea:
+
+"${idea}"
+
+Industry: ${industry}
+Market: ${market}
+Competitors they named: ${namedCompetitors}
+
+Use your web_search tool to find ALL real competitors in this space — including ones the founder didn't mention. Search for:
+1. Direct competitors solving the same problem for the same customer
+2. Well-funded startups in this space
+3. Incumbent companies the founder might be disrupting
+4. International players entering this market
+5. Indirect alternatives customers currently use instead
+
+Search multiple queries to get comprehensive results. After searching, return a structured competitor intelligence report with: company names, what they do, their strengths, their weaknesses, funding/size if known, and how they compare to this idea. Be thorough — missing a competitor is worse than listing too many.`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 3000,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      messages: [{ role: 'user', content: searchPrompt }]
+    })
+  });
+
+  if (!res.ok) return null;
+  const data = await res.json();
+
+  // Extract all text blocks from the response (includes tool results + final answer)
+  const text = (data.content || [])
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('\n');
+
+  return text || null;
+}
+
+// ── CALL AI ──
+async function callAI(userMessage, isFollowUp = false) {
+  const prov = getProvider();
+  const key = loadKey();
+  if (!key) {
+    addMessage('assistant', `<div style="color:#ff8fa3;font-size:0.85rem;">🔑 No API key found. Add your ${PROVIDERS[prov].name} key above to run the analysis.<br/><a href="https://console.groq.com" target="_blank" style="color:var(--cofounder)">Get Groq free →</a></div>`, false);
+    return;
+  }
+
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  const typingId = addTyping();
+
+  try {
+    // ── GEMINI: Google Search grounded call ──
+    if (prov === 'gemini') {
+      updateTypingLabel(typingId, '🌐 Searching Google for competitors & market data…');
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
+      const geminiMessages = conversationHistory.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      }));
+      const geminiBody = {
+        system_instruction: { parts: [{ text: buildSystemPrompt(isFollowUp) }] },
+        contents: geminiMessages,
+        tools: [{ google_search: {} }],
+        generationConfig: { maxOutputTokens: 4096, temperature: 0.7 }
+      };
+      const res = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(geminiBody)
+      });
+      removeTyping(typingId);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 400 && err?.error?.message?.includes('API_KEY')) throw new Error('Invalid Gemini API key — check and re-enter.');
+        throw new Error(err?.error?.message || `Gemini API error ${res.status}`);
+      }
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      conversationHistory.push({ role: 'assistant', content: reply });
+      addMessage('assistant', renderMarkdown(reply), reply);
+      if (!isFollowUp) updateScorePanel(reply);
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+      document.getElementById('userInput').focus();
+      return;
+    }
+
+    // ── ANTHROPIC: Deep competitor scan first on initial analysis ──
+    let competitorIntel = null;
+    if (prov === 'anthropic' && !isFollowUp) {
+      updateTypingLabel(typingId, '🔍 Scanning internet for all competitors in your space…');
+      try {
+        competitorIntel = await searchCompetitors(userMessage, key);
+        if (competitorIntel) {
+          updateTypingLabel(typingId, '🧠 Competitor scan complete — running full analysis…');
+        }
+      } catch(e) {
+        // Silently fall through — analysis runs without web data
+        updateTypingLabel(typingId, '🧠 Running full co-founder analysis…');
+      }
+    }
+
+    const systemPrompt = buildSystemPrompt(isFollowUp);
+    const provider = PROVIDERS[prov];
+    const headers = { 'Content-Type': 'application/json', ...provider.authHeader(key) };
+
+    // If we got competitor intel, inject it into the message
+    const enrichedMessage = competitorIntel
+      ? `${userMessage}
+
+════════════════════════════════════════════
+🔍 LIVE COMPETITOR INTELLIGENCE (scanned from internet right now):
+════════════════════════════════════════════
+${competitorIntel}
+
+Use the above real-time competitor data as the foundation of your competitive analysis section. Cross-reference it with what the founder named and flag any major competitors they missed.`
+      : userMessage;
+
+    let body;
+    if (prov === 'anthropic') {
+      body = JSON.stringify({
+        model: provider.model,
+        max_tokens: 4096,
+        system: systemPrompt,
+        messages: isFollowUp ? conversationHistory : [{ role: 'user', content: enrichedMessage }]
+      });
+    } else {
+      body = JSON.stringify({
+        model: provider.model,
+        max_tokens: 4096,
+        temperature: 0.7,
+        messages: [{ role: 'system', content: systemPrompt }, ...conversationHistory]
+      });
+    }
+
+    const res = await fetch(provider.url, { method: 'POST', headers, body });
+    removeTyping(typingId);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      if (res.status === 401) { localStorage.removeItem('is_key_' + prov); updateApiStatus(false); throw new Error('Invalid API key — please check and re-enter.'); }
+      throw new Error(err.error?.message || `API error ${res.status}`);
+    }
+
+    const data = await res.json();
+    const reply = prov === 'anthropic'
+      ? (data.content?.map(c => c.text || '').join('') || '')
+      : (data.choices?.[0]?.message?.content || '');
+
+    conversationHistory.push({ role: 'assistant', content: reply });
+    addMessage('assistant', renderMarkdown(reply), reply);
+
+    if (!isFollowUp) updateScorePanel(reply);
+
+  } catch(err) {
+    removeTyping(typingId);
+    addMessage('assistant', `<div style="color:#ff8fa3;font-size:0.85rem;">⚠️ ${escapeHtml(err.message)}</div>`, false);
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('userInput').focus();
+}
+
+function updateTypingLabel(id, text) {
+  const el = document.getElementById(id);
+  if (el) {
+    const meta = el.querySelector('.msg-meta');
+    if (meta) meta.innerHTML = `<span>🔬</span> ${text}`;
+  }
+}
+
+// ── SCORE PANEL ──
+function updateScorePanel(text) {
+  const patterns = [
+    { key: 'clarity', label: 'Clarity', regex: /IDEA CLARITY SCORE:\s*\[?(\d+)\/10\]?/i },
+    { key: 'market', label: 'Market', regex: /Market Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'model', label: 'Biz Model', regex: /Business Model Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'competition', label: 'Competition', regex: /Competition Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'risk', label: 'Risk', regex: /Risk Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'defense', label: 'Defensibility', regex: /Defensibility Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'gtm', label: 'GTM', regex: /GTM Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'psych', label: 'Psychology', regex: /Customer Psychology Score:\s*\[?(\d+)\/10\]?/i },
+    { key: 'overall', label: 'Overall', regex: /Overall Viability Score:\s*\[?(\d+)\/10\]?/i },
+  ];
+  const scores = {};
+  patterns.forEach(p => {
+    const m = text.match(p.regex);
+    if (m) scores[p.key] = { label: p.label, val: parseInt(m[1]) };
+  });
+  if (!Object.keys(scores).length) return;
+
+  const panel = document.getElementById('scoresPanel');
+  const grid = document.getElementById('scoreGrid');
+  panel.style.display = 'block';
+
+  function colorClass(v) {
+    if (v >= 8) return 'score-green';
+    if (v >= 6) return 'score-yellow';
+    if (v >= 4) return 'score-blue';
+    return 'score-red';
+  }
+
+  grid.innerHTML = Object.values(scores).filter(s => s.label !== 'Overall').map(s => `
+    <div class="score-card">
+      <div class="score-val ${colorClass(s.val)}">${s.val}<span style="font-size:0.8rem;color:var(--muted)">/10</span></div>
+      <div class="score-label">${s.label}</div>
+    </div>`).join('');
+
+  const overall = scores.overall;
+  if (overall) {
+    let cls, icon, label;
+    if (overall.val >= 7) { cls = 'verdict-green'; icon = '🟢'; label = 'BUILD IT'; }
+    else if (overall.val >= 5) { cls = 'verdict-yellow'; icon = '🟡'; label = 'VALIDATE FIRST'; }
+    else { cls = 'verdict-red'; icon = '🔴'; label = 'RETHINK'; }
+    document.getElementById('verdictPill').innerHTML = `
+      <div class="verdict-pill ${cls}">${icon} ${overall.val}/10 — ${label}</div>`;
+  }
+}
+
+// ── DRILL DOWN CHIPS ──
+const DRILL_CHIPS = [
+  { label: '📊 Deeper market data', prompt: 'Go deeper on the market analysis. Give me more specific market size numbers, growth rates, and key trends I should know about for my specific market.' },
+  { label: '💰 Unit economics breakdown', prompt: 'Break down the unit economics in more detail. Give me realistic CAC, LTV, and payback period estimates with the reasoning behind each number.' },
+  { label: '🚨 Worst case scenario', prompt: 'What is the absolute worst case scenario for this business? What could kill it within 12 months? Be brutally honest and specific.' },
+  { label: '🔄 Best pivot deep dive', prompt: 'Which of the 3 pivot options has the highest chance of success and why? Build it out in full detail with a launch plan.' },
+  { label: '📅 90-day action plan', prompt: 'Give me a hyper-specific 90-day action plan — week by week — with exact tasks, tools to use, and measurable milestones I can track.' },
+  { label: '💎 Build my moat', prompt: 'How do I build a real, defensible unfair advantage in the next 6 months? Give me a specific strategy, not generic advice.' },
+  { label: '🧪 Validation sprint', prompt: 'Design a 2-week validation sprint for this idea using Mom Test principles. Exact steps, who to talk to, what to ask, and what a green light result looks like.' },
+  { label: '💵 First 10 customers', prompt: 'How do I get my first 10 paying customers — specific tactics, exact outreach scripts, and what to offer them to convert.' },
+  { label: '⚔️ Beat the competition', prompt: 'Give me a specific strategy to win against the main competitors I mentioned. What moves can I make that they cannot or will not match?' },
+  { label: '🏦 Investor readiness', prompt: 'Is this idea investor-ready? What would a VC or angel ask that I cannot answer yet? What do I need to prove before approaching investors?' },
+  { label: '📣 Marketing strategy', prompt: 'Give me a detailed marketing strategy for launch. Which channels, what messaging, what creative angles work best for this specific idea and customer?' },
+  { label: '🧠 Psychology of my buyer', prompt: 'Go deeper on customer psychology. What are the irrational biases, emotional drivers, and decision-making shortcuts I can use in my messaging and product design?' },
+];
+
+// ── ADD MESSAGE ──
+function addMessage(role, html, rawText) {
+  const container = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  let actionsHtml = '';
+  if (role === 'assistant' && rawText !== false && rawText) {
+    const chips = [...DRILL_CHIPS].sort(() => Math.random() - 0.5).slice(0, 4);
+    actionsHtml = `
+      <div class="msg-actions">
+        <button class="action-btn" onclick="copyBubble(this)">📋 Copy</button>
+        <button class="action-btn" onclick="saveCurrentAnalysis()">💾 Save</button>
+        <button class="action-btn primary" onclick="exportAnalysis()">⬇️ Export</button>
+        <button class="action-btn" onclick="startOver()" style="color:var(--muted)">↺ New Idea</button>
+      </div>
+      <div class="drill-chips">
+        ${chips.map(c => `<button class="drill-chip" onclick="drillDown('${c.prompt.replace(/'/g,"\\'")}')"> ${c.label}</button>`).join('')}
+      </div>`;
+  }
+
+  div.dataset.rawText = rawText || '';
+  div.innerHTML = `
+    <div class="msg-meta"><span>${role === 'user' ? '👤' : '🔬'}</span> ${role === 'user' ? 'You' : 'AI Co-Founder'}</div>
+    <div class="bubble">${html}</div>
+    ${actionsHtml}`;
+  container.appendChild(div);
+  requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+  return div;
+}
+
+function addTyping() {
+  const container = document.getElementById('messages');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg assistant'; div.id = id;
+  div.innerHTML = `<div class="msg-meta"><span>🔬</span> AI Co-Founder · Analyzing…</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+
+// ── SEND MESSAGE ──
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+  const welcome = document.getElementById('welcomeState');
+  if (welcome) welcome.style.display = 'none';
+  input.value = ''; input.style.height = 'auto';
+  addMessage('user', escapeHtml(text), false);
+  conversationHistory.push({ role: 'user', content: text });
+  await callAI(text, true);
+}
+
+function drillDown(prompt) {
+  if (isLoading) return;
+  document.getElementById('welcomeState') && (document.getElementById('welcomeState').style.display = 'none');
+  addMessage('user', escapeHtml(prompt), false);
+  conversationHistory.push({ role: 'user', content: prompt });
+  callAI(prompt, true);
+}
+
+function startOver() {
+  conversationHistory = [];
+  mcqAnswers = {};
+  currentIdeaName = '';
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('scoresPanel').style.display = 'none';
+  document.getElementById('verdictPill').innerHTML = '';
+  const welcome = document.createElement('div');
+  welcome.className = 'welcome-state';
+  welcome.id = 'welcomeState';
+  welcome.innerHTML = `
+    <div class="welcome-icon">🔬</div>
+    <h2>Your <span>AI Co-Founder</span></h2>
+    <p>Not a summary generator. A brutally honest co-founder-level teardown — backed by 20+ business frameworks, zero-to-one thinking, and 38 books of psychology.</p>
+    <div class="framework-showcase">
+      <span class="fw-badge">Jobs To Be Done</span><span class="fw-badge">Blue Ocean Strategy</span>
+      <span class="fw-badge">The Mom Test</span><span class="fw-badge">Porter's 5 Forces</span>
+      <span class="fw-badge">TAM/SAM/SOM</span><span class="fw-badge">Unit Economics</span>
+      <span class="fw-badge">Zero to One</span><span class="fw-badge">Hormozi Value Equation</span>
+    </div>
+    <button class="start-btn" onclick="launchMCQ()">🔬 Analyze My Idea →</button>`;
+  document.getElementById('messages').appendChild(welcome);
+}
+
+// ── MARKDOWN RENDERER ──
+function renderMarkdown(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^---+$/gm,'<hr/>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/^\> (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^\| (.+) \|$/gm,(_, row) => {
+      if (row.match(/^[-| ]+$/)) return '';
+      const cells = row.split(' | ');
+      return '<tr>' + cells.map(c=>`<td style="padding:0.3rem 0.6rem;border:1px solid var(--border);font-size:0.82rem;">${c}</td>`).join('') + '</tr>';
+    })
+    .replace(/(<tr>.*<\/tr>\n?)+/g, m=>`<table style="border-collapse:collapse;width:100%;margin:0.5rem 0;">${m}</table>`)
+    .replace(/^- (.+)$/gm,'<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm,'<li><strong>$1.</strong> $2</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul style="margin:0.4rem 0 0.4rem 1rem;">${m}</ul>`)
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/^(?!<[a-z])(.+)$/gm, m => `<p>${m}</p>`)
+    .replace(/<p><\/p>/g,'');
+}
+
+// ── SAVE & LOAD ──
+function saveCurrentAnalysis() {
+  const msgs = document.querySelectorAll('.msg.assistant .bubble');
+  if (!msgs.length) { showToast('Nothing to save yet!'); return; }
+  const fullText = Array.from(msgs).map(b=>b.innerText).join('\n\n---\n\n');
+  const analysis = {
+    id: Date.now(),
+    name: currentIdeaName || 'Business Analysis',
+    text: fullText,
+    timestamp: new Date().toLocaleString(),
+    brief: { ...mcqAnswers }
+  };
+  savedAnalyses.unshift(analysis);
+  if (savedAnalyses.length > 20) savedAnalyses = savedAnalyses.slice(0,20);
+  localStorage.setItem('is_analyses', JSON.stringify(savedAnalyses));
+  renderSavedList();
+  updateSaveBadge();
+  showToast('💾 Analysis saved!');
+}
+
+function renderSavedList() {
+  const list = document.getElementById('savedList');
+  if (!savedAnalyses.length) {
+    list.innerHTML = '<div class="no-saved">No saved analyses yet.</div>'; return;
+  }
+  list.innerHTML = savedAnalyses.map(a => `
+    <div class="saved-item">
+      <div class="saved-item-name" onclick="loadSavedAnalysis(${a.id})">${escapeHtml(a.name)}</div>
+      <div class="saved-item-meta">
+        <span>${a.timestamp}</span>
+        <button class="saved-item-del" onclick="deleteAnalysis(${a.id})" title="Delete">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function loadSavedAnalysis(id) {
+  const a = savedAnalyses.find(x => x.id === id);
+  if (!a) return;
+  const welcome = document.getElementById('welcomeState');
+  if (welcome) welcome.style.display = 'none';
+  document.getElementById('messages').innerHTML = '';
+  addMessage('assistant', renderMarkdown(a.text), a.text);
+  showToast('📂 Loaded: ' + a.name);
+}
+
+function deleteAnalysis(id) {
+  savedAnalyses = savedAnalyses.filter(x => x.id !== id);
+  localStorage.setItem('is_analyses', JSON.stringify(savedAnalyses));
+  renderSavedList();
+  updateSaveBadge();
+  showToast('🗑️ Deleted');
+}
+
+function updateSaveBadge() {
+  const b = document.getElementById('saveBadge');
+  if (!b) return;
+  if (savedAnalyses.length > 0) { b.textContent = savedAnalyses.length; b.style.display = 'flex'; }
+  else b.style.display = 'none';
+}
+
+// ── EXPORT ──
+function exportAnalysis() {
+  const msgs = document.querySelectorAll('.msg.assistant .bubble');
+  if (!msgs.length) { showToast('Nothing to export yet!'); return; }
+  let text = `AI CO-FOUNDER ANALYSIS\n${'═'.repeat(50)}\nIdea: ${currentIdeaName}\nDate: ${new Date().toLocaleString()}\n${'═'.repeat(50)}\n\n`;
+  document.querySelectorAll('.msg').forEach(msg => {
+    const b = msg.querySelector('.bubble');
+    if (!b) return;
+    text += msg.classList.contains('user')
+      ? `── YOU ──\n${b.innerText}\n\n`
+      : `── AI CO-FOUNDER ──\n${b.innerText}\n\n${'─'.repeat(50)}\n\n`;
+  });
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `CoFounder_Analysis_${Date.now()}.txt`;
+  a.click();
+  showToast('⬇️ Exported!');
+}
+
+// ── COPY ──
+function copyBubble(btn) {
+  const msgDiv = btn.closest('.msg');
+  const text = msgDiv?.dataset?.rawText || msgDiv?.querySelector('.bubble')?.innerText || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.textContent = '📋 Copy'; }, 2000);
+  }).catch(() => showToast('Copy failed'));
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 3000);
+}
+
+function escapeHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 150) + 'px'; }
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  onProviderChange();
+  savedAnalyses = JSON.parse(localStorage.getItem('is_analyses') || '[]');
+  renderSavedList();
+  updateSaveBadge();
+
+  const textarea = document.getElementById('userInput');
+  textarea.addEventListener('input', () => autoResize(textarea));
+  textarea.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  document.getElementById('apiKeyField').addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveKey();
+  });
+});
+
+// ── ACCESS LOCK SCREEN ──
+(function() {
+  const LOCK_KEY = 'ideaspark_access_hash';
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function getStoredHash() { return localStorage.getItem(LOCK_KEY) || ''; }
+
+  function unlock() {
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+
+  window.checkLockPassword = async function() {
+    const input = document.getElementById('lockInput').value;
+    const stored = getStoredHash();
+    if (!stored) { unlock(); return; }
+    const hash = await sha256(input);
+    if (hash === stored) {
+      unlock();
+    } else {
+      const inp = document.getElementById('lockInput');
+      inp.classList.add('shake');
+      document.getElementById('lockError').textContent = '❌ Wrong password';
+      setTimeout(() => { inp.classList.remove('shake'); inp.value = ''; }, 600);
+    }
+  };
+
+  window.toggleLockEye = function() {
+    const f = document.getElementById('lockInput');
+    f.type = f.type === 'password' ? 'text' : 'password';
+  };
+
+  window.toggleAdminPanel = function() {
+    document.getElementById('lockSetBox').classList.toggle('visible');
+  };
+
+  window.setLockPassword = async function() {
+    const current = document.getElementById('lockCurrentPwd').value;
+    const newPwd = document.getElementById('lockNewPwd').value.trim();
+    const confirm = document.getElementById('lockConfirmPwd').value.trim();
+    const errEl = document.getElementById('lockSetError');
+    const stored = getStoredHash();
+    if (stored) {
+      const currentHash = await sha256(current);
+      if (currentHash !== stored) { errEl.textContent = '❌ Current password wrong'; return; }
+    }
+    if (!newPwd) { errEl.textContent = '❌ New password cannot be empty'; return; }
+    if (newPwd !== confirm) { errEl.textContent = '❌ Passwords do not match'; return; }
+    if (newPwd.length < 4) { errEl.textContent = '❌ Minimum 4 characters'; return; }
+    const newHash = await sha256(newPwd);
+    localStorage.setItem(LOCK_KEY, newHash);
+    errEl.style.color = '#00c49a';
+    errEl.textContent = '✅ Password set! Will apply on next visit.';
+    document.getElementById('lockCurrentPwd').value = '';
+    document.getElementById('lockNewPwd').value = '';
+    document.getElementById('lockConfirmPwd').value = '';
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const stored = getStoredHash();
+    if (!stored) { unlock(); }
+  });
+})();
+</script>
+</body>
+</html>

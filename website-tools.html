@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IdeaSpark — Website Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #11111a; --surface2: #18182a; --surface3: #1e1e30;
+      --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+      --text: #f0eeff; --muted: #7a7a99;
+      --accent: #6c63ff; --green: #00c49a; --red: #ff4d6d; --yellow: #f5a623;
+      --tool1: #a78bfa; --tool2: #4dabf7;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+    body { display: flex; flex-direction: column; overflow-x: hidden; }
+
+    /* ── HEADER ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 1.4rem; border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.95); backdrop-filter: blur(20px);
+      flex-shrink: 0; z-index: 100; gap: 1rem; position: sticky; top: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 0.9rem; }
+    .back-btn {
+      display: flex; align-items: center; gap: 0.4rem; color: var(--muted);
+      text-decoration: none; font-size: 0.82rem; padding: 0.35rem 0.75rem;
+      border-radius: 7px; border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--surface2); color: var(--text); }
+    .header-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+      background: linear-gradient(135deg, #a78bfa, #6c63ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .header-nav { display: flex; align-items: center; gap: 0.3rem; }
+    .nav-link {
+      padding: 0.35rem 0.8rem; border-radius: 7px; font-size: 0.78rem;
+      color: var(--muted); text-decoration: none; transition: all 0.2s; border: 1px solid transparent;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text); }
+    .nav-link.active { background: rgba(77,171,247,0.1); border-color: rgba(77,171,247,0.3); color: var(--tool2); }
+    .api-key-row { display: flex; align-items: center; gap: 0.5rem; flex: 1; max-width: 520px; margin: 0 auto; }
+    .api-provider-select {
+      background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px;
+      padding: 0.4rem 0.6rem; color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.78rem; outline: none; cursor: pointer; flex-shrink: 0;
+    }
+    .api-key-input-wrap { position: relative; flex: 1; }
+    .api-key-field {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 0.4rem 2.2rem 0.4rem 0.75rem;
+      color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.82rem; outline: none; transition: border-color 0.2s;
+    }
+    .api-key-field::placeholder { color: var(--muted); }
+    .api-key-field:focus { border-color: rgba(77,171,247,0.5); }
+    .api-key-field.saved { border-color: rgba(0,196,154,0.5); }
+    .eye-btn { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; }
+    .api-save-btn {
+      background: var(--tool2); border: none; border-radius: 8px; padding: 0.4rem 0.9rem;
+      color: #fff; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.78rem;
+      cursor: pointer; transition: opacity 0.2s; white-space: nowrap;
+    }
+    .api-save-btn:hover { opacity: 0.85; }
+    .api-status { font-size: 0.72rem; flex-shrink: 0; }
+    .api-status.ok { color: var(--green); }
+    .api-status.bad { color: var(--red); }
+
+    /* ── PAGE LAYOUT ── */
+    .page { flex: 1; overflow-y: auto; }
+    .page::-webkit-scrollbar { width: 4px; }
+    .page::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* ── TOOLS GRID ── */
+    .tools-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; min-height: calc(100vh - 57px);
+    }
+
+    /* ── TOOL PANEL ── */
+    .tool-panel {
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .tool-panel:last-child { border-right: none; }
+    .tool-header {
+      padding: 1.2rem 1.4rem 0; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tool-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 0.2rem 0.6rem; border-radius: 100px; margin-bottom: 0.6rem;
+    }
+    .badge-3d { background: rgba(167,139,250,0.15); color: var(--tool1); border: 1px solid rgba(167,139,250,0.3); }
+    .badge-web { background: rgba(77,171,247,0.15); color: var(--tool2); border: 1px solid rgba(77,171,247,0.3); }
+    .badge-glb { background: rgba(0,196,154,0.15); color: var(--green); border: 1px solid rgba(0,196,154,0.3); }
+    .tool-title { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .tool-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+    .tool-body { flex: 1; overflow-y: auto; padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 1rem; }
+    .tool-body::-webkit-scrollbar { width: 3px; }
+    .tool-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* ── MODE TABS (Tool 2) ── */
+    .mode-tabs { display: flex; gap: 0.4rem; padding: 0.8rem 1.4rem 0; background: var(--surface); }
+    .mode-tab {
+      padding: 0.45rem 1rem; border-radius: 8px 8px 0 0; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); border-bottom: none;
+      color: var(--muted); background: var(--surface2); transition: all 0.2s;
+    }
+    .mode-tab.active { background: var(--bg); color: var(--tool2); border-color: rgba(77,171,247,0.3); }
+
+    /* ── FORM ELEMENTS ── */
+    .field-label {
+      font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; display: block;
+    }
+    .field-input, .field-textarea, .field-select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 10px; padding: 0.65rem 0.9rem; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: rgba(77,171,247,0.4); }
+    .field-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    .field-input::placeholder, .field-textarea::placeholder { color: var(--muted); }
+    .field-select { cursor: pointer; }
+    .field-select option { background: var(--surface2); }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2px dashed var(--border2); border-radius: 12px; padding: 1.5rem;
+      text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface2);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--tool1); background: rgba(167,139,250,0.05); }
+    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+    .upload-zone .uz-text { font-size: 0.82rem; color: var(--muted); }
+    .upload-zone .uz-sub { font-size: 0.7rem; color: var(--muted); opacity: 0.6; margin-top: 0.2rem; }
+    .upload-zone.has-file { border-color: rgba(0,196,154,0.4); background: rgba(0,196,154,0.05); }
+    .upload-zone.has-file .uz-icon::after { content: ' ✅'; }
+
+    /* ── IMAGE PREVIEW GRID ── */
+    .img-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
+    .img-thumb {
+      width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border2);
+    }
+    .img-thumb-wrap { position: relative; }
+    .img-thumb-del {
+      position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff;
+      border: none; border-radius: 50%; width: 16px; height: 16px; font-size: 0.6rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── COLOR PICKER ROW ── */
+    .color-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .color-swatch {
+      width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--border2);
+      cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .color-swatch input[type=color] { position: absolute; inset: -4px; opacity: 0; cursor: pointer; width: 140%; height: 140%; }
+    .add-color-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 2px dashed var(--border2);
+      background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .add-color-btn:hover { border-color: var(--tool2); color: var(--tool2); }
+
+    /* ── STYLE CHIPS ── */
+    .style-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .style-chip {
+      padding: 0.3rem 0.75rem; border-radius: 100px; font-size: 0.72rem;
+      border: 1px solid var(--border2); background: var(--surface2);
+      color: var(--muted); cursor: pointer; transition: all 0.18s; user-select: none;
+    }
+    .style-chip:hover { border-color: var(--tool2); color: var(--tool2); }
+    .style-chip.selected { background: rgba(77,171,247,0.12); border-color: rgba(77,171,247,0.4); color: var(--tool2); }
+    .style-chip.sel-purple { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.4); color: var(--tool1); }
+    .style-chip.sel-green  { background: rgba(0,196,154,0.12);  border-color: rgba(0,196,154,0.4);  color: var(--green); }
+
+    /* ── SALES TOGGLE ── */
+    .toggle-row { display: flex; align-items: center; gap: 0.75rem; }
+    .toggle { width: 38px; height: 22px; background: var(--surface3); border-radius: 100px; position: relative; cursor: pointer; border: 1px solid var(--border2); transition: background 0.2s; flex-shrink: 0; }
+    .toggle.on { background: var(--tool2); }
+    .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; }
+    .toggle.on::after { left: 18px; }
+    .toggle-label { font-size: 0.82rem; font-weight: 600; }
+    .sales-fields { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.7rem; }
+
+    /* ── GENERATE BTN ── */
+    .gen-btn {
+      width: 100%; padding: 0.85rem; border: none; border-radius: 12px;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .gen-btn-3d { background: linear-gradient(135deg, #a78bfa, #6c63ff); color: #fff; box-shadow: 0 0 30px rgba(167,139,250,0.2); }
+    .gen-btn-3d:hover { box-shadow: 0 0 50px rgba(167,139,250,0.4); transform: translateY(-1px); }
+    .gen-btn-web { background: linear-gradient(135deg, #4dabf7, #228be6); color: #fff; box-shadow: 0 0 30px rgba(77,171,247,0.2); }
+    .gen-btn-web:hover { box-shadow: 0 0 50px rgba(77,171,247,0.4); transform: translateY(-1px); }
+    .gen-btn-glb { background: linear-gradient(135deg, #00c49a, #00a87a); color: #fff; box-shadow: 0 0 30px rgba(0,196,154,0.2); }
+    .gen-btn-glb:hover { box-shadow: 0 0 50px rgba(0,196,154,0.4); transform: translateY(-1px); }
+    .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    /* ── OUTPUT AREA ── */
+    .output-area {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.2rem; font-size: 0.82rem;
+      color: var(--muted); line-height: 1.7; display: none;
+    }
+    .output-area.visible { display: block; }
+    .output-area pre { background: var(--surface3); border-radius: 8px; padding: 0.75rem; font-size: 0.75rem; overflow-x: auto; color: var(--text); white-space: pre-wrap; word-break: break-all; margin-top: 0.5rem; max-height: 200px; overflow-y: auto; }
+    .output-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .out-btn {
+      padding: 0.35rem 0.9rem; border-radius: 100px; font-size: 0.72rem; font-weight: 600;
+      border: 1px solid var(--border2); background: var(--surface); color: var(--text);
+      cursor: pointer; transition: all 0.18s;
+    }
+    .out-btn:hover { border-color: rgba(77,171,247,0.4); color: var(--tool2); }
+    .out-btn.primary { background: var(--green); border-color: var(--green); color: #000; }
+
+    /* ── STATUS ── */
+    .status-line { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .status-dot.working { background: var(--yellow); animation: pulse 1s ease-in-out infinite; }
+    .status-dot.done { background: var(--green); }
+    .status-dot.error { background: var(--red); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* ── 3D PREVIEW CANVAS ── */
+    .canvas-wrap {
+      width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .canvas-placeholder { color: var(--muted); font-size: 0.82rem; text-align: center; }
+    #threeCanvas { width: 100% !important; height: 100% !important; display: block; }
+
+    /* ── SECTION DIVIDER ── */
+    .section-sep { border: none; border-top: 1px solid var(--border); margin: 0.2rem 0; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--surface); border: 1px solid rgba(77,171,247,0.4);
+      color: var(--text); padding: 9px 20px; border-radius: 8px; font-size: 0.82rem;
+      z-index: 9999; transition: opacity 0.3s; font-family: 'Inter', sans-serif;
+      pointer-events: none; white-space: nowrap; opacity: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .tools-grid { grid-template-columns: 1fr; }      .tool-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 560px) {
+      header { flex-wrap: wrap; }
+      .api-key-row { order: 3; max-width: 100%; }
+      .header-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <a href="index.html" class="back-btn">← Home</a>
+    <div class="header-logo">IdeaSpark ✦</div>
+  </div>
+  <div class="api-key-row">
+    <select class="api-provider-select" id="providerSelect" onchange="onProviderChange()">
+      <option value="groq">Groq (Free)</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic</option>
+    </select>
+    <div class="api-key-input-wrap">
+      <input class="api-key-field" id="apiKeyField" type="password" placeholder="Paste your API key…"/>
+      <button class="eye-btn" onclick="toggleKeyVisibility()">👁</button>
+    </div>
+    <button class="api-save-btn" onclick="saveKey()">Save</button>
+    <span class="api-status" id="apiStatus"></span>
+  </div>
+  <nav class="header-nav">
+    <a href="chat.html" class="nav-link">💡 Ideas</a>
+    <a href="analyze.html" class="nav-link">🔬 Analyze</a>
+    <a href="website-tools.html" class="nav-link active">🌐 Website Tools</a>
+  </nav>
+</header>
+
+<div class="page">
+  <div class="tools-grid">
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- TOOL 1 — 3D PRODUCT INTEGRATION        -->
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ═══════════════════════════════════════ -->
+    <!-- TOOL 1 — GLB 3D MODEL VIEWER            -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="tool-panel" id="tool1">
+        <div class="tool-title">3D Model Viewer</div>
+        <div class="tool-desc">Scan your product with Polycam → export .glb → upload here → view in photoreal 3D → get embeddable viewer code for your website.</div>
+      </div>
+
+      <div class="tool-body">
+
+        <!-- How to get a GLB — expanded guide -->
+        <div style="background:rgba(0,196,154,0.07);border:1px solid rgba(0,196,154,0.2);border-radius:12px;padding:0.85rem 1rem;font-size:0.78rem;line-height:1.7;">
+          <div style="color:var(--green);font-weight:700;margin-bottom:0.5rem;font-size:0.82rem;">📱 How to get a .glb file — Step by Step</div>
+
+          <div style="margin-bottom:0.6rem;">
+            <strong style="color:var(--text);">Option A — Polycam (iPhone / Android)</strong><br>
+            1. Download <strong>Polycam</strong> from the App Store or Google Play (free)<br>
+            2. Open the app → tap <strong>+</strong> → choose <strong>Object Mode</strong><br>
+            3. Walk slowly around your product holding the phone steady (~60–90 seconds)<br>
+            4. Tap <strong>Process</strong> → wait for the scan to complete (30–60 sec)<br>
+            5. Tap <strong>Share / Export</strong> → select <strong>.GLB</strong> format<br>
+            6. Send the file to your computer via AirDrop, Google Drive, or email
+          </div>
+
+          <div style="margin-bottom:0.6rem;">
+            <strong style="color:var(--text);">Option B — Record a video then convert</strong><br>
+            1. Record a steady 360° video walking around your product (30–60 sec)<br>
+            2. Upload to <strong>Luma AI</strong> (lumalabs.ai) — free, browser-based<br>
+            3. Wait for the 3D reconstruction → download as <strong>.glb</strong>
+          </div>
+
+          <div style="margin-bottom:0.4rem;">
+            <strong style="color:var(--text);">Option C — Use an existing .glb file</strong><br>
+            Many 3D asset sites (Sketchfab, TurboSquid, CGTrader) let you download .glb directly. Or export from Blender: <em>File → Export → glTF 2.0 → format: GLB</em>
+          </div>
+
+          <div style="font-size:0.7rem;color:var(--muted);border-top:1px solid rgba(0,196,154,0.15);padding-top:0.4rem;margin-top:0.4rem;">
+            💡 <strong>Tips for best scans:</strong> Use good lighting, scan slowly, capture all angles including top and bottom. Avoid shiny/transparent surfaces — they scan poorly.
+          </div>
+        </div>
+
+        <!-- GLB Upload -->
+        <div>
+          <label class="field-label">1 · Upload .glb / .gltf File</label>
+          <div class="upload-zone" id="glbZone" ondragover="dzOver(event,'glbZone')" ondragleave="dzLeave('glbZone')" ondrop="glbDrop(event)">
+            <input type="file" accept=".glb,.gltf" onchange="glbFileChosen(this)">
+            <div class="uz-icon" id="glbIcon">🧊</div>
+            <div class="uz-text">Drop .glb or .gltf file here or click to upload</div>
+            <div class="uz-sub">.glb or .gltf — up to 50MB</div>
+          </div>
+          <div id="glbFileName" style="display:none;font-size:0.72rem;color:var(--green);margin-top:0.3rem;"></div>
+        </div>
+
+        <!-- Animation Style -->
+        <div>
+          <label class="field-label">2 · Animation Style</label>
+          <div class="style-chips" id="glbStyleChips">
+            <span class="style-chip sel-green selected" onclick="pickGlbStyle(this,'autorotate')">🔄 Auto Rotate</span>
+            <span class="style-chip sel-green" onclick="pickGlbStyle(this,'mouseorbit')">🖱️ Mouse Orbit</span>
+            <span class="style-chip sel-green" onclick="pickGlbStyle(this,'floating')">🌊 Floating</span>
+            <span class="style-chip sel-green" onclick="pickGlbStyle(this,'explode')">💥 Explode In</span>
+          </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div>
+          <label class="field-label">3 · 3D Preview</label>
+          <div class="canvas-wrap" id="glbCanvasWrap">
+            <div class="canvas-placeholder" id="glbPlaceholder">
+              <div style="font-size:2rem;margin-bottom:0.4rem;">🧊</div>
+              Upload a .glb file to preview
+            </div>
+            <canvas id="glbCanvas" style="display:none;"></canvas>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+            <button class="out-btn" onclick="initGlbPreview()" style="flex:1;">▶ Preview Model</button>
+            <button class="out-btn" onclick="stopGlbScene()" style="flex:1;">⏹ Stop</button>
+          </div>
+        </div>
+
+        <hr class="section-sep"/>
+
+        <!-- Generate -->
+        <div id="statusGlb" class="status-line" style="display:none;">
+          <div class="status-dot working" id="dotGlb"></div>
+          <span id="statusTextGlb">Generating viewer…</span>
+        </div>
+        <button class="gen-btn gen-btn-glb" id="genBtnGlb" onclick="generateGlbZip()">🧊 Export Viewer → ZIP</button>
+
+        <div class="output-area" id="outputGlb">
+          <strong style="color:var(--green);">✅ 3D Viewer Ready</strong>
+          <p style="margin-top:0.4rem;" id="outGlbMsg"></p>
+          <div class="output-actions">
+            <button class="out-btn primary" id="dlGlbBtn" onclick="downloadGlbZip()">⬇️ Download ZIP</button>
+            <button class="out-btn" onclick="copyGlbSnippet()">📋 Copy Snippet</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- TOOL 2 — WEBSITE TOOLS (3 MODES)       -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="tool-panel" id="tool2">
+      <div class="tool-header">
+        <div class="tool-badge badge-web">🌐 Tool 2</div>
+        <div class="tool-title">Website Tools</div>
+        <div class="tool-desc">Build from Instagram, edit existing sites, or vibe-code from scratch — AI does the heavy lifting.</div>
+        <div class="mode-tabs" style="padding:0;margin:0 -1.4rem;padding:0 0;">
+          <div class="mode-tab active" id="tab-a" onclick="switchMode('a')" style="margin-left:1.4rem;">📸 Insta → Site</div>
+          <div class="mode-tab" id="tab-b" onclick="switchMode('b')">✏️ Edit Site</div>
+          <div class="mode-tab" id="tab-c" onclick="switchMode('c')">⚡ Vibe Code</div>
+        </div>
+      </div>
+
+      <!-- MODE A: Instagram → Website -->
+      <div class="tool-body" id="mode-a">
+
+        <div>
+          <label class="field-label">Brand Name & What You Sell</label>
+          <input class="field-input" id="brandName" placeholder="e.g. Bloom Studio — handmade candles"/>
+        </div>
+
+        <div>
+          <label class="field-label">Profile Picture</label>
+          <div class="upload-zone" id="pfpZone" ondragover="dzOver(event,'pfpZone')" ondragleave="dzLeave('pfpZone')" ondrop="dzDrop(event,'pfpImg','pfpZone')">
+            <input type="file" accept="image/*" onchange="fileChosen(this,'pfpImg','pfpZone','pfpPreview')">
+            <div class="uz-icon">🖼</div>
+            <div class="uz-text">Upload profile picture</div>
+          </div>
+          <img id="pfpPreview" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:50%;margin-top:0.5rem;border:2px solid var(--border2);" />
+        </div>
+
+        <div>
+          <label class="field-label">Post Images (5–10 posts, drag & drop)</label>
+          <div class="upload-zone" id="postsZone" ondragover="dzOver(event,'postsZone')" ondragleave="dzLeave('postsZone')" ondrop="dzDropMulti(event,'postsZone')">
+            <input type="file" accept="image/*" multiple onchange="filesChosen(this,'postsZone')">
+            <div class="uz-icon">📷</div>
+            <div class="uz-text">Drop 5–10 Instagram post images here</div>
+            <div class="uz-sub">AI analyzes your visual style, colors & aesthetic</div>
+          </div>
+          <div class="img-preview-grid" id="postsPreviewGrid"></div>
+        </div>
+
+        <div>
+          <label class="field-label">Bio Text</label>
+          <textarea class="field-textarea" id="bioText" placeholder="Paste your Instagram bio here…&#10;e.g. ✨ Handmade soy candles | Karachi 🇵🇰 | DM to order | Free delivery over Rs 2000"></textarea>
+        </div>
+
+        <div>
+          <label class="field-label">Brand Colors</label>
+          <div class="color-row" id="colorRow">
+            <div class="color-swatch" id="swatch0" style="background:#a78bfa;"><input type="color" value="#a78bfa" oninput="updateSwatch(0,this.value)"></div>
+            <div class="color-swatch" id="swatch1" style="background:#6c63ff;"><input type="color" value="#6c63ff" oninput="updateSwatch(1,this.value)"></div>
+            <button class="add-color-btn" onclick="addSwatch()">+</button>
+          </div>
+          <div style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">Pick your exact brand colors or leave as-is — AI will also extract from your posts</div>
+        </div>
+
+        <div>
+          <label class="field-label">What pages do you need?</label>
+          <div class="style-chips" id="pagesChips">
+            <span class="style-chip selected" onclick="toggleChip(this)">🏠 Home</span>
+            <span class="style-chip" onclick="toggleChip(this)">🛍️ Shop</span>
+            <span class="style-chip" onclick="toggleChip(this)">📖 About</span>
+            <span class="style-chip" onclick="toggleChip(this)">📩 Contact</span>
+            <span class="style-chip" onclick="toggleChip(this)">🎨 Portfolio</span>
+            <span class="style-chip" onclick="toggleChip(this)">📰 Blog</span>
+          </div>
+        </div>
+
+        <div id="statusA" class="status-line" style="display:none;">
+          <div class="status-dot working" id="dotA"></div>
+          <span id="statusTextA">Analyzing your brand…</span>
+        </div>
+        <button class="gen-btn gen-btn-web" onclick="generateInstaWebsite()">📸 Build My Website → ZIP</button>
+
+        <div class="output-area" id="outputA">
+          <strong style="color:var(--tool2);">✅ Website Generated</strong>
+          <p style="margin-top:0.4rem;font-size:0.8rem;" id="outAMsg"></p>
+          <div class="output-actions">
+            <button class="out-btn primary" onclick="downloadWebZip('A')">⬇️ Download ZIP</button>
+            <button class="out-btn" onclick="copyWebCode('A')">📋 Copy HTML</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MODE B: Edit Existing Site -->
+      <div class="tool-body" id="mode-b" style="display:none;">
+
+        <div>
+          <label class="field-label">Your Website URL</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input class="field-input" id="editUrl" type="url" placeholder="https://yourwebsite.com" style="flex:1;"/>
+            <button class="out-btn" onclick="fetchSiteHtml()" style="white-space:nowrap;padding:0.65rem 1rem;">Fetch →</button>
+          </div>
+          <div id="fetchStatus" style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem;"></div>
+        </div>
+
+        <div>
+          <label class="field-label">Or Paste Your HTML Directly</label>
+          <textarea class="field-textarea" id="editHtml" placeholder="Paste your full website HTML here…" style="min-height:100px;font-size:0.75rem;"></textarea>
+        </div>
+
+        <div>
+          <label class="field-label">What do you want to change?</label>
+          <textarea class="field-textarea" id="editInstructions" placeholder="e.g. Make the hero section more bold, change the color scheme to dark purple and black, add a pricing section with 3 tiers, make the CTA button bigger and more urgent…"></textarea>
+        </div>
+
+        <!-- Sales Optimization Toggle -->
+        <div>
+          <div class="toggle-row">
+            <div class="toggle" id="salesToggle" onclick="toggleSales()"></div>
+            <span class="toggle-label">🚀 Add Sales Optimization</span>
+          </div>
+          <div class="sales-fields" id="salesFields" style="display:none;">
+            <div>
+              <label class="field-label">Target Audience</label>
+              <input class="field-input" id="salesAudience" placeholder="e.g. Pakistani women 25–35, health-conscious, urban"/>
+            </div>
+            <div>
+              <label class="field-label">Main Offer / Product</label>
+              <input class="field-input" id="salesOffer" placeholder="e.g. Premium skincare kit — Rs 4,500"/>
+            </div>
+            <div>
+              <label class="field-label">Biggest Customer Objection</label>
+              <input class="field-input" id="salesObjection" placeholder="e.g. 'Too expensive' or 'Not sure if it works'"/>
+            </div>
+            <div>
+              <label class="field-label">Desired Action on the Page</label>
+              <input class="field-input" id="salesAction" placeholder="e.g. Buy now, book a call, sign up for email list"/>
+            </div>
+            <div>
+              <label class="field-label">Urgency / Scarcity Element (optional)</label>
+              <input class="field-input" id="salesUrgency" placeholder="e.g. Only 20 kits left, sale ends Sunday"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="statusB" class="status-line" style="display:none;">
+          <div class="status-dot working" id="dotB"></div>
+          <span id="statusTextB">Editing your website…</span>
+        </div>
+        <button class="gen-btn gen-btn-web" onclick="generateEditedSite()">✏️ Edit My Website → ZIP</button>
+
+        <div class="output-area" id="outputB">
+          <strong style="color:var(--tool2);">✅ Site Edited</strong>
+          <p style="margin-top:0.4rem;font-size:0.8rem;" id="outBMsg"></p>
+          <div class="output-actions">
+            <button class="out-btn primary" onclick="downloadWebZip('B')">⬇️ Download ZIP</button>
+            <button class="out-btn" onclick="copyWebCode('B')">📋 Copy HTML</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MODE C: Vibe Code from Scratch -->
+      <div class="tool-body" id="mode-c" style="display:none;">
+
+        <div>
+          <label class="field-label">What's the website for?</label>
+          <input class="field-input" id="vcBusiness" placeholder="e.g. A premium barbershop in Karachi called The Cut"/>
+        </div>
+
+        <div>
+          <label class="field-label">Describe the vibe</label>
+          <textarea class="field-textarea" id="vcVibe" placeholder="e.g. Dark, masculine, luxury. Think high-end Japanese barbershop meets Gotham City. Bold typography, muted gold accents, moody photography. Feels expensive the second you land on it."></textarea>
+        </div>
+
+        <div>
+          <label class="field-label">Visual Style</label>
+          <div class="style-chips" id="vibeChips">
+            <span class="style-chip" onclick="toggleChip(this)">🖤 Dark Luxury</span>
+            <span class="style-chip" onclick="toggleChip(this)">🤍 Clean Minimal</span>
+            <span class="style-chip" onclick="toggleChip(this)">🔮 Glassmorphism</span>
+            <span class="style-chip" onclick="toggleChip(this)">💥 Bold Editorial</span>
+            <span class="style-chip" onclick="toggleChip(this)">🌿 Earthy Organic</span>
+            <span class="style-chip" onclick="toggleChip(this)">⚡ Brutalist</span>
+            <span class="style-chip" onclick="toggleChip(this)">🎨 Colorful Playful</span>
+            <span class="style-chip" onclick="toggleChip(this)">🌸 Soft Feminine</span>
+            <span class="style-chip" onclick="toggleChip(this)">🏙️ Corporate Pro</span>
+            <span class="style-chip" onclick="toggleChip(this)">🚀 Tech / SaaS</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Brand Colors</label>
+          <div class="color-row" id="colorRowC">
+            <div class="color-swatch" id="swatchC0" style="background:#6c63ff;"><input type="color" value="#6c63ff" oninput="updateSwatchC(0,this.value)"></div>
+            <div class="color-swatch" id="swatchC1" style="background:#0a0a0f;"><input type="color" value="#0a0a0f" oninput="updateSwatchC(1,this.value)"></div>
+            <button class="add-color-btn" onclick="addSwatchC()">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Pages to include</label>
+          <div class="style-chips" id="vcPagesChips">
+            <span class="style-chip selected" onclick="toggleChip(this)">🏠 Hero / Home</span>
+            <span class="style-chip selected" onclick="toggleChip(this)">💼 Services</span>
+            <span class="style-chip" onclick="toggleChip(this)">📖 About</span>
+            <span class="style-chip selected" onclick="toggleChip(this)">✉️ Contact / CTA</span>
+            <span class="style-chip" onclick="toggleChip(this)">🛍️ Products</span>
+            <span class="style-chip" onclick="toggleChip(this)">⭐ Testimonials</span>
+            <span class="style-chip" onclick="toggleChip(this)">💰 Pricing</span>
+            <span class="style-chip" onclick="toggleChip(this)">📰 Blog</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Extra requirements (optional)</label>
+          <textarea class="field-textarea" id="vcExtra" placeholder="e.g. Include a booking form, WhatsApp button, Instagram feed section, before/after gallery…" style="min-height:60px;"></textarea>
+        </div>
+
+        <div id="statusC" class="status-line" style="display:none;">
+          <div class="status-dot working" id="dotC"></div>
+          <span id="statusTextC">Building your website…</span>
+        </div>
+        <button class="gen-btn gen-btn-web" onclick="generateVibeSite()">⚡ Vibe Code My Website → ZIP</button>
+
+        <div class="output-area" id="outputC">
+          <strong style="color:var(--tool2);">✅ Website Built</strong>
+          <p style="margin-top:0.4rem;font-size:0.8rem;" id="outCMsg"></p>
+          <div class="output-actions">
+            <button class="out-btn primary" onclick="downloadWebZip('C')">⬇️ Download ZIP</button>
+            <button class="out-btn" onclick="copyWebCode('C')">📋 Copy HTML</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- TOOL 3 — GLB 3D MODEL VIEWER           -->
+
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- JSZip for real ZIP file generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- Three.js for Tool 1 preview -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- GLTFLoader for Tool 3 -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+
+<script>
+// ════════════════════════════════════════════
+//  IDEASPARK — WEBSITE TOOLS
+// ════════════════════════════════════════════
+
+// ── STATE ──
+let productImgData = null; // kept for backward compat
+let pfpImgData = null;
+let postImgData = [];
+let swatchColors = ['#a78bfa','#6c63ff'];
+let swatchColorsC = ['#6c63ff','#0a0a0f'];
+let generatedHtml = { A: '', B: '', C: '' };
+let salesOn = false;
+
+// ── API ──
+const PROVIDERS = {
+  groq: { name:'Groq', url:'https://api.groq.com/openai/v1/chat/completions', model:'meta-llama/llama-4-scout-17b-16e-instruct', authHeader: k=>({'Authorization':`Bearer ${k}`}) },
+  openai: { name:'OpenAI', url:'https://api.openai.com/v1/chat/completions', model:'gpt-4o', authHeader: k=>({'Authorization':`Bearer ${k}`}) },
+  anthropic: { name:'Anthropic', url:'https://api.anthropic.com/v1/messages', model:'claude-sonnet-4-6', authHeader: k=>({'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}) }
+};
+function getProvider() { return document.getElementById('providerSelect')?.value || 'groq'; }
+function loadKey() { return localStorage.getItem('is_key_' + getProvider()) || ''; }
+function saveKey() {
+  const val = document.getElementById('apiKeyField').value.trim();
+  if (!val) return;
+  localStorage.setItem('is_key_' + getProvider(), val);
+  document.getElementById('apiKeyField').classList.add('saved');
+  updateApiStatus(true); showToast('✅ API key saved!');
+}
+function onProviderChange() {
+  const prov = getProvider();
+  const hints = { groq:'gsk_… (free at console.groq.com)', openai:'sk-… (platform.openai.com)', anthropic:'sk-ant-… (console.anthropic.com)' };
+  document.getElementById('apiKeyField').placeholder = hints[prov];
+  const saved = loadKey();
+  document.getElementById('apiKeyField').value = saved || '';
+  document.getElementById('apiKeyField').classList.toggle('saved', !!saved);
+  updateApiStatus(!!saved);
+}
+function toggleKeyVisibility() { const f=document.getElementById('apiKeyField'); f.type=f.type==='password'?'text':'password'; }
+function updateApiStatus(ok) { const el=document.getElementById('apiStatus'); el.textContent=ok?'✓ Ready':'✗ No key'; el.className='api-status '+(ok?'ok':'bad'); }
+
+// ── CALL API ──
+async function callAPI(systemPrompt, userPrompt, images=[]) {
+  const prov = getProvider();
+  const key = loadKey();
+  if (!key) throw new Error('No API key — add your key in the header above');
+  const provider = PROVIDERS[prov];
+  const headers = { 'Content-Type':'application/json', ...provider.authHeader(key) };
+
+  let messages;
+  if (prov === 'anthropic') {
+    const content = [];
+    for (const img of images) {
+      content.push({ type:'image', source:{ type:'base64', media_type: img.type||'image/jpeg', data: img.data } });
+    }
+    content.push({ type:'text', text: userPrompt });
+    messages = [{ role:'user', content }];
+    const body = JSON.stringify({ model: provider.model, max_tokens: 8000, system: systemPrompt, messages });
+    const res = await fetch(provider.url, { method:'POST', headers, body });
+    if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.error?.message||`API error ${res.status}`); }
+    const data = await res.json();
+    return data.content?.map(c=>c.text||'').join('') || '';
+  } else {
+    // Groq / OpenAI — vision via content array
+    const userContent = [];
+    for (const img of images) {
+      userContent.push({ type:'image_url', image_url:{ url:`data:${img.type||'image/jpeg'};base64,${img.data}` } });
+    }
+    userContent.push({ type:'text', text: userPrompt });
+    messages = [{ role:'system', content: systemPrompt }, { role:'user', content: userContent.length>1?userContent:userPrompt }];
+    const body = JSON.stringify({ model: provider.model, max_tokens: 8000, temperature:0.7, messages });
+    const res = await fetch(provider.url, { method:'POST', headers, body });
+    if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.error?.message||`API error ${res.status}`); }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || '';
+  }
+}
+
+// ── UPLOAD HELPERS ──
+function dzOver(e,id) { e.preventDefault(); document.getElementById(id).classList.add('dragover'); }
+function dzLeave(id) { document.getElementById(id).classList.remove('dragover'); }
+
+function dzDrop(e,imgKey,zoneId) {
+  e.preventDefault(); dzLeave(zoneId);
+  const file = e.dataTransfer?.files?.[0];
+  if (file) processImage(file, imgKey, zoneId);
+}
+
+function dzDropMulti(e,zoneId) {
+  e.preventDefault(); dzLeave(zoneId);
+  const files = Array.from(e.dataTransfer?.files||[]);
+  files.forEach(f=>{ if(f.type.startsWith('image/')) addPostImage(f); });
+}
+
+function fileChosen(input, imgKey, zoneId, previewId) {
+  const file = input.files?.[0];
+  if (!file) return;
+  processImage(file, imgKey, zoneId, previewId);
+}
+
+function processImage(file, imgKey, zoneId, previewId) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const base64 = e.target.result.split(',')[1];
+    if (imgKey === 'pfpImg') { pfpImgData = { data: base64, type: file.type }; }
+    if (previewId) {
+      const img = document.getElementById(previewId);
+      img.src = e.target.result; img.style.display = 'block';
+    }
+    document.getElementById(zoneId).classList.add('has-file');
+  };
+  reader.readAsDataURL(file);
+}
+
+function filesChosen(input, zoneId) {
+  Array.from(input.files).forEach(f=>{ if(f.type.startsWith('image/')) addPostImage(f); });
+}
+
+function addPostImage(file) {
+  if (postImgData.length >= 10) { showToast('Max 10 images'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const id = Date.now() + Math.random();
+    postImgData.push({ id, data: e.target.result.split(',')[1], type: file.type, src: e.target.result });
+    renderPostsGrid();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPostsGrid() {
+  const grid = document.getElementById('postsPreviewGrid');
+  grid.innerHTML = postImgData.map(p=>`
+    <div class="img-thumb-wrap">
+      <img class="img-thumb" src="${p.src}"/>
+      <button class="img-thumb-del" onclick="removePost('${p.id}')">✕</button>
+    </div>`).join('');
+  document.getElementById('postsZone').classList.toggle('has-file', postImgData.length > 0);
+}
+
+function removePost(id) {
+  postImgData = postImgData.filter(p=>String(p.id)!==String(id));
+  renderPostsGrid();
+}
+
+// ── STYLE CHIPS ──
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+// ── COLOR SWATCHES ──
+function updateSwatch(i, val) { swatchColors[i]=val; document.getElementById('swatch'+i).style.background=val; }
+function addSwatch() {
+  const i = swatchColors.length;
+  swatchColors.push('#ffffff');
+  const row = document.getElementById('colorRow');
+  const sw = document.createElement('div');
+  sw.className='color-swatch'; sw.id='swatch'+i; sw.style.background='#ffffff';
+  sw.innerHTML=`<input type="color" value="#ffffff" oninput="updateSwatch(${i},this.value)">`;
+  row.insertBefore(sw, row.lastElementChild);
+}
+function updateSwatchC(i,val) { swatchColorsC[i]=val; document.getElementById('swatchC'+i).style.background=val; }
+function addSwatchC() {
+  const i = swatchColorsC.length;
+  swatchColorsC.push('#ffffff');
+  const row = document.getElementById('colorRowC');
+  const sw = document.createElement('div');
+  sw.className='color-swatch'; sw.id='swatchC'+i; sw.style.background='#ffffff';
+  sw.innerHTML=`<input type="color" value="#ffffff" oninput="updateSwatchC(${i},this.value)">`;
+  row.insertBefore(sw, row.lastElementChild);
+}
+
+// ── SALES TOGGLE ──
+function toggleSales() {
+  salesOn = !salesOn;
+  document.getElementById('salesToggle').classList.toggle('on', salesOn);
+  document.getElementById('salesFields').style.display = salesOn ? 'flex' : 'none';
+}
+
+// ── MODE SWITCH ──
+function switchMode(m) {
+  ['a','b','c'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active', x===m);
+    document.getElementById('mode-'+x).style.display = x===m ? 'flex' : 'none';
+  });
+}
+
+// ── FETCH SITE HTML ──
+async function fetchSiteHtml() {
+  const url = document.getElementById('editUrl').value.trim();
+  if (!url) { showToast('Enter a URL first'); return; }
+  const status = document.getElementById('fetchStatus');
+  status.textContent = '⏳ Fetching…';
+  try {
+    let html = '';
+    // Try direct first
+    try {
+      const r = await fetch(url);
+      if (r.ok) html = await r.text();
+    } catch(e) {}
+    // Try CORS proxy
+    if (!html) {
+      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+      const r = await fetch(proxyUrl);
+      if (r.ok) { const d=await r.json(); html=d.contents||''; }
+    }
+    if (html) {
+      document.getElementById('editHtml').value = html;
+      status.textContent = '✅ Fetched successfully — ' + html.length.toLocaleString() + ' chars';
+      status.style.color = 'var(--green)';
+    } else {
+      status.textContent = '⚠️ Could not fetch — please paste HTML manually';
+      status.style.color = 'var(--yellow)';
+    }
+  } catch(e) {
+    status.textContent = '⚠️ Fetch failed — paste HTML manually';
+    status.style.color = 'var(--yellow)';
+  }
+}
+
+
+// ═══════════════════════════════
+//  TOOL 2A — INSTA → WEBSITE
+// ═══════════════════════════════
+async function generateInstaWebsite() {
+  const key = loadKey();
+  if (!key) { showToast('Add your API key'); return; }
+  if (postImgData.length < 2) { showToast('Upload at least 2 post images'); return; }
+  const brandName = document.getElementById('brandName').value.trim();
+  if (!brandName) { showToast('Enter your brand name'); return; }
+
+  setStatus('A','working','Analyzing your Instagram aesthetic…');
+  document.getElementById('outputA').classList.remove('visible');
+
+  const bio = document.getElementById('bioText').value.trim();
+  const colors = swatchColors.join(', ');
+  const pages = Array.from(document.querySelectorAll('#pagesChips .style-chip.selected')).map(el=>el.textContent.trim()).join(', ');
+
+  const systemPrompt = `You are an elite web designer and developer. You create stunning, complete, single-file HTML websites that are pixel-perfect, mobile-responsive, and match a brand's visual identity precisely. Output ONLY the complete HTML file, nothing else.`;
+
+  const images = postImgData.slice(0,6).map(p=>({data:p.data,type:p.type}));
+  if (pfpImgData) images.unshift(pfpImgData);
+
+  const userPrompt = `Analyze these Instagram images and create a complete, stunning website for this brand.
+
+BRAND BRIEF:
+- Brand: ${brandName}
+- Bio: ${bio || 'Not provided'}
+- Brand colors provided: ${colors}
+- Pages needed: ${pages || 'Home, About, Contact'}
+
+INSTRUCTIONS:
+1. Analyze the uploaded images for: color palette, aesthetic style, content type, visual mood, typography feel
+2. Create a complete single-file HTML website that perfectly matches this brand's Instagram aesthetic
+3. Include ALL these sections: ${pages}
+4. The design should feel like it was built by a professional agency
+5. Use CSS animations, modern layout (grid/flex), smooth hover effects
+6. Mobile-first, fully responsive
+7. Include a sticky navigation header
+8. Use the brand colors: ${colors} as primary palette, extract secondary colors from the images
+9. Add placeholder content that fits the brand — realistic product names, prices, descriptions
+10. Include a WhatsApp button if it seems like a small business
+11. Make it look EXPENSIVE and PREMIUM
+
+Output the complete HTML file only. No markdown, no explanation.`;
+
+  try {
+    const result = await callAPI(systemPrompt, userPrompt, images);
+    const html = extractHtml(result);
+    generatedHtml['A'] = html;
+    setStatus('A','done','Website generated!');
+    document.getElementById('outAMsg').textContent = `Complete ${pages} website generated from your Instagram brand. Download and deploy instantly.`;
+    document.getElementById('outputA').classList.add('visible');
+  } catch(err) {
+    setStatus('A','error','Error: '+err.message);
+  }
+}
+
+// ═══════════════════════════════
+//  TOOL 2B — EDIT SITE
+// ═══════════════════════════════
+async function generateEditedSite() {
+  const key = loadKey();
+  if (!key) { showToast('Add your API key'); return; }
+  const html = document.getElementById('editHtml').value.trim();
+  if (!html) { showToast('Fetch or paste your website HTML first'); return; }
+  const instructions = document.getElementById('editInstructions').value.trim();
+  if (!instructions) { showToast('Describe what you want to change'); return; }
+
+  setStatus('B','working','Reading your website…');
+  document.getElementById('outputB').classList.remove('visible');
+
+  let salesContext = '';
+  if (salesOn) {
+    const audience = document.getElementById('salesAudience').value.trim();
+    const offer = document.getElementById('salesOffer').value.trim();
+    const objection = document.getElementById('salesObjection').value.trim();
+    const action = document.getElementById('salesAction').value.trim();
+    const urgency = document.getElementById('salesUrgency').value.trim();
+    salesContext = `
+SALES OPTIMIZATION REQUIREMENTS (apply Cialdini principles + direct response copywriting):
+- Target audience: ${audience}
+- Main offer: ${offer}
+- Biggest objection to overcome: ${objection}
+- Desired action: ${action}
+- Urgency/scarcity to add: ${urgency}
+
+Apply: urgency triggers, social proof sections, objection-busting copy, clear above-the-fold CTA, benefit-led headlines (not feature-led), risk reversal (guarantee), authority signals.`;
+  }
+
+  const systemPrompt = `You are an expert web developer and conversion rate optimization specialist. You edit existing websites precisely and return complete, working HTML. Output ONLY the complete modified HTML file.`;
+
+  const truncatedHtml = html.substring(0, 8000);
+  const userPrompt = `Edit this website according to the instructions below. Return the complete modified HTML.
+
+ORIGINAL HTML:
+${truncatedHtml}
+${html.length > 8000 ? '\n[HTML truncated — maintain the same structure and styles for the rest]' : ''}
+
+EDITING INSTRUCTIONS:
+${instructions}
+${salesContext}
+
+Return the complete modified HTML file only. Make all requested changes. Keep what isn't mentioned unchanged.`;
+
+  try {
+    setStatus('B','working','AI editing your website…');
+    const result = await callAPI(systemPrompt, userPrompt);
+    const editedHtml = extractHtml(result) || result;
+    generatedHtml['B'] = editedHtml;
+    setStatus('B','done','Website edited!');
+    document.getElementById('outBMsg').textContent = `Your website has been edited with all requested changes${salesOn?' + sales optimization':''}.`;
+    document.getElementById('outputB').classList.add('visible');
+  } catch(err) {
+    setStatus('B','error','Error: '+err.message);
+  }
+}
+
+// ═══════════════════════════════
+//  TOOL 2C — VIBE CODE
+// ═══════════════════════════════
+async function generateVibeSite() {
+  const key = loadKey();
+  if (!key) { showToast('Add your API key'); return; }
+  const business = document.getElementById('vcBusiness').value.trim();
+  const vibe = document.getElementById('vcVibe').value.trim();
+  if (!business) { showToast('Describe what the website is for'); return; }
+
+  setStatus('C','working','Building your website from scratch…');
+  document.getElementById('outputC').classList.remove('visible');
+
+  const styles = Array.from(document.querySelectorAll('#vibeChips .style-chip.selected')).map(el=>el.textContent.trim()).join(', ');
+  const pages = Array.from(document.querySelectorAll('#vcPagesChips .style-chip.selected')).map(el=>el.textContent.trim()).join(', ');
+  const colors = swatchColorsC.join(', ');
+  const extra = document.getElementById('vcExtra').value.trim();
+
+  const systemPrompt = `You are an elite creative web developer and designer. You build stunning, complete, production-ready single-file HTML websites. Your websites look like they were built by a top-tier agency — beautiful typography, smooth animations, premium feel. Output ONLY the complete HTML file, nothing else, no markdown fences.`;
+
+  const userPrompt = `Build a complete, stunning website from scratch.
+
+BRIEF:
+- Business/Purpose: ${business}
+- Vibe/Description: ${vibe || 'Not provided — infer from the business type'}
+- Visual Style: ${styles || 'Modern, clean, premium'}
+- Brand Colors: ${colors}
+- Pages/Sections: ${pages}
+- Extra requirements: ${extra || 'None'}
+
+REQUIREMENTS:
+1. Complete single-file HTML (all CSS and JS inline)
+2. Stunning design that perfectly captures the vibe
+3. CSS animations: entrance animations, hover effects, parallax if appropriate
+4. Mobile-first, fully responsive with hamburger menu
+5. Sticky header with smooth scroll navigation
+6. Modern layout techniques (CSS grid, flexbox, custom properties)
+7. Google Fonts import (choose fonts that match the vibe)
+8. Fill with realistic, well-written placeholder content matching the business
+9. Smooth scrolling, subtle micro-interactions
+10. Footer with contact info, social links
+11. Make it look like it costs $5,000 to build
+
+Output the complete HTML file only.`;
+
+  try {
+    const result = await callAPI(systemPrompt, userPrompt);
+    const html = extractHtml(result) || result;
+    generatedHtml['C'] = html;
+    setStatus('C','done','Website built!');
+    document.getElementById('outCMsg').textContent = `Complete ${pages} website generated. Download the ZIP and deploy anywhere.`;
+    document.getElementById('outputC').classList.add('visible');
+  } catch(err) {
+    setStatus('C','error','Error: '+err.message);
+  }
+}
+
+// ── DOWNLOAD & COPY ──
+async function downloadWebZip(mode) {
+  const html = generatedHtml[mode];
+  if (!html) { showToast('Generate first'); return; }
+  const names = { A:'ideaspark_insta_website', B:'ideaspark_edited_website', C:'ideaspark_vibe_website' };
+  const files = {
+    'index.html': html,
+    'README.txt': `IdeaSpark Website Tools
+========================
+Generated by IdeaSpark ✦ — website-tools.html
+
+To deploy:
+- Drag index.html onto netlify.com/drop for instant free hosting
+- Or upload to Vercel, GitHub Pages, Hostinger
+
+Generated: ${new Date().toLocaleString()}`
+  };
+  await buildAndDownloadZip(files, names[mode]);
+}
+
+function copyWebCode(mode) {
+  const html = generatedHtml[mode];
+  if (!html) { showToast('Generate first'); return; }
+  navigator.clipboard.writeText(html).then(()=>showToast('📋 HTML copied!'));
+}
+
+// ── ZIP BUILDER — Real JSZip ──
+async function buildAndDownloadZip(files, zipName) {
+  if (typeof JSZip === 'undefined') {
+    showToast('⚠️ JSZip not loaded — downloading files individually');
+    Object.entries(files).forEach(([name, content], i) => {
+      setTimeout(() => {
+        const blob = new Blob([content], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name; a.click();
+      }, i * 500);
+    });
+    return;
+  }
+  const zip = new JSZip();
+  Object.entries(files).forEach(([name, content]) => {
+    zip.file(name, content);
+  });
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = zipName + '.zip';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('⬇️ ZIP downloaded!');
+}
+
+// ── HELPERS ──
+function extractHtml(text) {
+  // Remove markdown fences
+  const match = text.match(/```html\n?([\s\S]*?)```/i) || text.match(/```\n?([\s\S]*?)```/);
+  if (match) return match[1].trim();
+  if (text.trim().startsWith('<!DOCTYPE')||text.trim().startsWith('<html')) return text.trim();
+  return text.trim();
+}
+
+function setStatus(tool, state, text) {
+  const statusEl = document.getElementById('status'+tool);
+  const dot = document.getElementById('dot'+tool);
+  const textEl = document.getElementById('statusText'+tool);
+  statusEl.style.display = 'flex';
+  dot.className = 'status-dot ' + state;
+  textEl.textContent = text;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{t.style.opacity='0';},3000);
+}
+
+function escapeHtml(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  onProviderChange();
+});
+
+// ═══════════════════════════════════════════════════════
+//  TOOL 3 — GLB 3D MODEL VIEWER
+// ═══════════════════════════════════════════════════════
+
+let glbFileData     = null;   // { name, arrayBuffer }
+let glbRenderer     = null;
+let glbScene        = null;
+let glbCamera       = null;
+let glbAnim         = null;
+let selectedGlbStyle = 'autorotate';
+let glbGeneratedHtml = '';
+let glbMouse        = { x: 0, y: 0 };
+
+function glbFileChosen(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const zone = document.getElementById('glbZone');
+  zone.classList.add('has-file');
+  document.getElementById('glbIcon').textContent = '✅';
+  document.getElementById('glbFileName').style.display = 'block';
+  document.getElementById('glbFileName').textContent = '📁 ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+  const reader = new FileReader();
+  reader.onload = e => {
+    glbFileData = { name: file.name, arrayBuffer: e.target.result };
+    initGlbPreview();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function glbDrop(e) {
+  e.preventDefault();
+  dzLeave('glbZone');
+  const file = e.dataTransfer.files[0];
+  if (!file || (!file.name.endsWith('.glb') && !file.name.endsWith('.gltf'))) {
+    showToast('Please drop a .glb or .gltf file'); return;
+  }
+  document.getElementById('glbZone').classList.add('has-file');
+  document.getElementById('glbIcon').textContent = '✅';
+  document.getElementById('glbFileName').style.display = 'block';
+  document.getElementById('glbFileName').textContent = '📁 ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    glbFileData = { name: file.name, arrayBuffer: ev.target.result };
+    initGlbPreview();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function pickGlbStyle(el, style) {
+  document.querySelectorAll('#glbStyleChips .style-chip').forEach(c => c.classList.remove('sel-green','selected'));
+  el.classList.add('sel-green','selected');
+  selectedGlbStyle = style;
+  if (glbFileData) initGlbPreview();
+}
+
+function stopGlbScene() {
+  if (glbAnim)     { cancelAnimationFrame(glbAnim); glbAnim = null; }
+  if (glbRenderer) { glbRenderer.dispose(); glbRenderer = null; }
+  glbScene = null; glbCamera = null;
+}
+
+function initGlbPreview() {
+  if (!glbFileData) { showToast('Upload a .glb file first'); return; }
+  stopGlbScene();
+
+  const canvas      = document.getElementById('glbCanvas');
+  const placeholder = document.getElementById('glbPlaceholder');
+  const wrap        = document.getElementById('glbCanvasWrap');
+  canvas.style.display      = 'block';
+  placeholder.style.display = 'none';
+
+  const W = wrap.offsetWidth  || 480;
+  const H = wrap.offsetHeight || 270;
+
+  // Renderer
+  glbRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  glbRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  glbRenderer.setSize(W, H, false);
+  glbRenderer.setClearColor(0x000000, 0);
+  glbRenderer.shadowMap.enabled  = true;
+  glbRenderer.shadowMap.type     = THREE.PCFSoftShadowMap;
+  glbRenderer.outputEncoding     = THREE.sRGBEncoding;
+  glbRenderer.toneMapping        = THREE.ACESFilmicToneMapping;
+  glbRenderer.toneMappingExposure = 1.3;
+  glbRenderer.physicallyCorrectLights = true;
+
+  // Scene
+  glbScene = new THREE.Scene();
+
+  // Camera
+  glbCamera = new THREE.PerspectiveCamera(45, W / H, 0.01, 1000);
+  glbCamera.position.set(0, 1, 3);
+  glbCamera.lookAt(0, 0, 0);
+
+  // Lighting (same studio 3-point as Tool 1)
+  const keyLight = new THREE.DirectionalLight(0xfff8e7, 3.0);
+  keyLight.position.set(3, 5, 4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.radius = 8;
+  keyLight.shadow.bias   = -0.0005;
+  glbScene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0x9bb5ff, 0.9);
+  fillLight.position.set(-4, 1, 2);
+  glbScene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0x00c49a, 1.2);
+  rimLight.position.set(0, -1, -4);
+  glbScene.add(rimLight);
+  glbScene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+  // Shadow plane
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.ShadowMaterial({ opacity: 0.3, transparent: true })
+  );
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.y = -0.01;
+  shadowPlane.receiveShadow = true;
+  glbScene.add(shadowPlane);
+
+  // Mouse parallax tracking
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    glbMouse.x = ((e.clientX - r.left) / r.width  - 0.5) * 2;
+    glbMouse.y = ((e.clientY - r.top)  / r.height - 0.5) * 2;
+  });
+  canvas.addEventListener('mouseleave', () => { glbMouse.x = 0; glbMouse.y = 0; });
+
+  // Load GLB from ArrayBuffer
+  const loader = new THREE.GLTFLoader();
+  loader.parse(glbFileData.arrayBuffer, '', gltf => {
+    const fullScene = gltf.scene;
+
+    // ══════════════════════════════════════════════
+    //  PRODUCT ISOLATION ENGINE
+    //  Polycam / RealityScan GLBs include background
+    //  planes, floor meshes, scan artifacts, etc.
+    //  We find ONLY the product by:
+    //  1. Collect all meshes with their bounding volumes
+    //  2. Discard flat planes (background / floor) —
+    //     anything where one dimension is < 3% of max
+    //  3. Discard tiny stray meshes < 2% of largest volume
+    //  4. Keep what remains — that's the product
+    // ══════════════════════════════════════════════
+
+    // Step 1 — collect all meshes + their world bounding boxes
+    const meshInfos = [];
+    fullScene.traverse(child => {
+      if (!child.isMesh) return;
+      child.updateWorldMatrix(true, false);
+      const box  = new THREE.Box3().setFromObject(child);
+      const size = box.getSize(new THREE.Vector3());
+      const vol  = size.x * size.y * size.z;
+      const maxD = Math.max(size.x, size.y, size.z);
+      const minD = Math.min(size.x, size.y, size.z);
+      const flatRatio = maxD > 0 ? minD / maxD : 1;
+      const vCount = child.geometry?.attributes?.position?.count || 0;
+      meshInfos.push({ mesh: child, box, size, vol, maxD, flatRatio, vCount });
+    });
+
+    if (meshInfos.length === 0) {
+      showToast('No meshes found in this GLB file'); return;
+    }
+
+    // Step 2 — find the largest volume for reference
+    const maxVol = Math.max(...meshInfos.map(m => m.vol));
+
+    // Step 3 — filter: discard flat planes AND tiny strays
+    const productMeshes = meshInfos.filter(m => {
+      if (m.flatRatio < 0.04) return false;   // skip flat planes (floor/background)
+      if (m.vol < maxVol * 0.02) return false; // skip tiny stray pieces < 2% of main
+      return true;
+    });
+
+    // Fallback: if filtering removed everything, just use all meshes
+    const useMeshes = productMeshes.length > 0 ? productMeshes : meshInfos;
+
+    // Step 4 — build a Group containing only the product meshes
+    const productGroup = new THREE.Group();
+    useMeshes.forEach(({ mesh }) => {
+      // Detach from original parent, clone into product group
+      const clone = mesh.clone();
+      // Apply world matrix so position/rotation is correct after reparenting
+      mesh.updateWorldMatrix(true, false);
+      clone.applyMatrix4(mesh.matrixWorld);
+      clone.castShadow    = true;
+      clone.receiveShadow = true;
+      productGroup.add(clone);
+    });
+
+    // Step 5 — compute bounding box of PRODUCT ONLY, then centre + scale
+    const prodBox    = new THREE.Box3().setFromObject(productGroup);
+    const prodCenter = prodBox.getCenter(new THREE.Vector3());
+    const prodSize   = prodBox.getSize(new THREE.Vector3());
+    const prodMaxDim = Math.max(prodSize.x, prodSize.y, prodSize.z);
+    const scale      = 2.0 / prodMaxDim;
+
+    productGroup.scale.setScalar(scale);
+    // Centre the group
+    productGroup.position.set(
+      -prodCenter.x * scale,
+      -prodCenter.y * scale,
+      -prodCenter.z * scale
+    );
+
+    glbScene.add(productGroup);
+
+    // Step 6 — move shadow plane to just below product bottom
+    const scaledSize = prodSize.clone().multiplyScalar(scale);
+    shadowPlane.position.y = -(scaledSize.y / 2) - 0.01;
+
+    // Step 7 — frame camera to product bounding box
+    const camDist = scaledSize.length() * 1.3;
+    glbCamera.position.set(0, scaledSize.y * 0.25, camDist);
+    glbCamera.near = camDist * 0.01;
+    glbCamera.far  = camDist * 10;
+    glbCamera.lookAt(0, 0, 0);
+    glbCamera.updateProjectionMatrix();
+
+    // Show how many meshes were kept vs total
+    const kept = useMeshes.length;
+    const total = meshInfos.length;
+    if (total > kept) {
+      showToast(`🎯 Isolated product (kept ${kept}/${total} meshes, stripped ${total - kept} scan artifacts)`);
+    }
+
+    // Explode-in setup
+    let explodeDone = false, explodeT = 0;
+    if (selectedGlbStyle === 'explode') productGroup.scale.setScalar(0.001);
+
+    const model = productGroup; // alias for animation block below
+
+    let t = 0;
+    function animate() {
+      glbAnim = requestAnimationFrame(animate);
+      t += 0.016;
+
+      switch (selectedGlbStyle) {
+        case 'autorotate':
+          model.rotation.y += 0.008;
+          break;
+
+        case 'mouseorbit': {
+          const targetX = glbMouse.x * Math.PI * 0.4;
+          const targetY = glbMouse.y * Math.PI * 0.2;
+          model.rotation.y += (targetX - model.rotation.y) * 0.06;
+          model.rotation.x += (-targetY - model.rotation.x) * 0.06;
+          break;
+        }
+
+        case 'floating':
+          model.position.y = Math.sin(t * 0.9) * 0.12;
+          model.rotation.y += 0.005;
+          break;
+
+        case 'explode':
+          if (!explodeDone) {
+            explodeT += 0.028;
+            const s = explodeT < 0.65
+              ? (explodeT / 0.65) * 1.1 * scale
+              : (1.1 - ((explodeT - 0.65) / 0.35) * 0.1) * scale;
+            model.scale.setScalar(Math.min(s, 1.1 * scale));
+            if (explodeT >= 1) { model.scale.setScalar(scale); explodeDone = true; }
+          } else {
+            model.rotation.y += 0.007;
+          }
+          break;
+
+        default:
+          model.rotation.y += 0.008;
+      }
+
+      glbRenderer.render(glbScene, glbCamera);
+    }
+    animate();
+
+  }, err => {
+    console.error('GLTFLoader error:', err);
+    showToast('Failed to load model — make sure it\'s a valid .glb file');
+    stopGlbScene();
+    canvas.style.display = 'none';
+    placeholder.style.display = 'flex';
+  });
+
+  // Resize
+  const ro = new ResizeObserver(() => {
+    if (!glbRenderer || !glbCamera) return;
+    const nW = wrap.offsetWidth || 480, nH = wrap.offsetHeight || 270;
+    glbRenderer.setSize(nW, nH, false);
+    glbCamera.aspect = nW / nH;
+    glbCamera.updateProjectionMatrix();
+  });
+  ro.observe(wrap);
+}
+
+async function generateGlbZip() {
+  if (!glbFileData) { showToast('Upload a .glb file first'); return; }
+  const key = loadKey();
+  if (!key) { showToast('Add your API key in the header'); return; }
+
+  document.getElementById('statusGlb').style.display = 'flex';
+  document.getElementById('dotGlb').className = 'status-dot working';
+  document.getElementById('statusTextGlb').textContent = 'Generating viewer…';
+  document.getElementById('genBtnGlb').disabled = true;
+  document.getElementById('outputGlb').classList.remove('visible');
+
+  // Convert ArrayBuffer to base64
+  const uint8 = new Uint8Array(glbFileData.arrayBuffer);
+  let binary = '';
+  for (let i = 0; i < uint8.length; i++) binary += String.fromCharCode(uint8[i]);
+  const base64glb = btoa(binary);
+  const animStyle = selectedGlbStyle;
+
+  try {
+    const prompt = `Write a complete self-contained HTML file that:
+1. Has a full-page Three.js r128 3D scene (import from cdnjs)
+2. Loads a GLB model from a base64 data URI using GLTFLoader from https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js
+3. The base64 GLB data URI starts with: data:model/gltf-binary;base64,${base64glb.substring(0,100)}... (use the placeholder GLBDATA for the full base64 string in your code)
+4. Auto-centers and scales the model to fit the view
+5. Animation style: ${animStyle} (autorotate=slow y rotation, mouseorbit=follows mouse, floating=bob up/down + slow rotate, explode=scale from 0 to 1 then float)
+6. Studio 3-point lighting: warm key light (0xfff8e7, intensity 3) top-right, cool fill (0x9bb5ff, 0.9) left, green rim (0x00c49a, 1.2) behind, ambient 0.3
+7. Dark background (#0a0a0f), no UI chrome — just the 3D model
+8. Handles window resize
+Return ONLY the complete HTML, no explanation.`;
+
+    const prov = PROVIDERS[getProvider()];
+    let body, headers;
+    if (getProvider() === 'anthropic') {
+      body = JSON.stringify({ model: prov.model, max_tokens: 4096, messages: [{ role:'user', content: prompt }] });
+      headers = { 'Content-Type':'application/json', ...prov.authHeader(key) };
+    } else {
+      body = JSON.stringify({ model: prov.model, max_tokens: 4096, messages: [{ role:'user', content: prompt }] });
+      headers = { 'Content-Type':'application/json', ...prov.authHeader(key) };
+    }
+
+    const resp = await fetch(prov.url, { method:'POST', headers, body });
+    if (!resp.ok) throw new Error('API error ' + resp.status);
+    const data = await resp.json();
+    let html = getProvider() === 'anthropic'
+      ? (data.content||[]).map(b=>b.text||'').join('')
+      : data.choices?.[0]?.message?.content || '';
+
+    html = html.replace(/```html\n?/g,'').replace(/```\n?/g,'').trim();
+    // Inject the actual base64 GLB data
+    html = html.replace('GLBDATA', base64glb);
+
+    glbGeneratedHtml = html;
+
+    setStatus('glb','done','✅ Viewer ready!');
+    document.getElementById('dotGlb').className = 'status-dot done';
+    document.getElementById('outGlbMsg').textContent = 'Self-contained HTML with your 3D model embedded. Drop the folder on your server or Vercel.';
+    document.getElementById('outputGlb').classList.add('visible');
+  } catch(err) {
+    setStatus('glb','error','Error: ' + err.message);
+  } finally {
+    document.getElementById('genBtnGlb').disabled = false;
+  }
+}
+
+async function downloadGlbZip() {
+  if (!glbGeneratedHtml) { showToast('Generate first'); return; }
+  const zip = new JSZip();
+  zip.file('index.html', glbGeneratedHtml);
+  const blob = await zip.generateAsync({ type:'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'glb-viewer.zip';
+  a.click();
+}
+
+function copyGlbSnippet() {
+  if (!glbGeneratedHtml) { showToast('Generate first'); return; }
+  navigator.clipboard.writeText(glbGeneratedHtml).then(() => showToast('✅ Copied to clipboard!'));
+}
+</script>
+  <script>
+    // ── SCROLL TO TOOL FROM NAV DROPDOWN ──
+    // Runs when page loads with #tool1 or #tool2 in URL
+    (function() {
+      const hash = window.location.hash; // '#tool1' or '#tool2'
+      if (!hash) return;
+      const target = document.querySelector(hash);
+      if (!target) return;
+      // Slight delay so page renders fully first
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Pulse highlight so user knows which tool is active
+        target.style.transition = 'box-shadow 0.4s ease';
+        target.style.boxShadow  = '0 0 0 2px rgba(108,99,255,0.6), 0 0 40px rgba(108,99,255,0.15)';
+        setTimeout(() => { target.style.boxShadow = ''; }, 2200);
+      }, 120);
+    })();
+  </script>
+</body>
+</html>
